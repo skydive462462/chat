@@ -102,6 +102,11 @@ select:focus{border-color:var(--neon-green)}option{background:var(--solid);color
 .rx.me{border-color:var(--grad-1);background:rgba(var(--g1-rgb),.16)}.rx:hover{transform:none;box-shadow:none}
 #modal{display:none;position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
 #modal .card{width:min(580px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--solid);border:1px solid var(--neon-border);border-radius:22px;padding:18px 20px;box-shadow:0 0 60px rgba(var(--g1-rgb),.18)}
+#musicPanel{display:none;position:fixed;inset:0;z-index:179;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+#musicPanel .card{width:min(580px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--solid);border:1px solid var(--neon-border);border-radius:22px;padding:18px 20px;box-shadow:0 0 60px rgba(var(--g1-rgb),.18)}
+#musicPanel iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:rgba(0,0,0,.25)}
+#musicBtn.live{box-shadow:0 0 14px var(--neon-green);border-color:var(--neon-green)}
+@media(max-width:640px){#musicPanel{align-items:flex-end;padding:0}#musicPanel .card{border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:16px;font-weight:900}
 .mh button{padding:2px 10px;font-size:12px}
 .sec{padding:12px 0;border-bottom:1px solid var(--neon-border)}.sec:last-child{border:none}
@@ -220,6 +225,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <button id="adminToggle" class="btn-back" style="display:none"></button>
       <button id="starsBtn" class="btn-back">⭐ Saved</button>
       <button id="setBtn" class="btn-back">⚙ Settings</button>
+      <button id="musicBtn" class="btn-back">🎵 Music</button>
       <button id="soundBtn" class="btn-back">🔔 Alert</button>
       <button id="themeBtn" class="btn-back">🎨 Theme</button>
       <button id="notifBtn" class="btn-back">Enable notifications</button>
@@ -263,6 +269,16 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
     <button id="hangBtn" class="btn-clear">Hang up</button>
   </div>
 </div>
+<div id="musicPanel"><div class="card"><div class="mh"><span>🎵 Music</span><button id="musicX" class="btn-clear">✕</button></div>
+  <div id="musicLive" class="hint" style="display:none;color:var(--neon-green);font-weight:700"></div>
+  <div id="musicPick">
+    <div class="row" style="margin-top:8px"><input id="musicIn" placeholder="Paste a Spotify song / playlist / album link"><button id="musicGo">▶ Load</button></div>
+    <div class="row" style="margin-top:8px"><button class="chip" data-u="playlist/37i9dQZF1DXcBWIGoYBM5M">🔥 Today's Top Hits</button><button class="chip" data-u="playlist/37i9dQZEVXbMDoHDwVN2tF">🌍 Top 50 Global</button></div>
+    <p class="hint">In Spotify: ••• or Share → Copy link, paste it here. Log in to Spotify inside the player (first time) for full songs, otherwise you get 30-second previews.</p>
+  </div>
+  <div id="musicVip" class="sec" style="display:none"><label class="pw"><input type="checkbox" id="musicAll"><span>📡 <b>Play for everybody</b>: everyone's player switches to what you pick (they press play themselves).</span></label></div>
+  <div id="musicFrame"></div>
+</div></div>
 <div id="modal"><div class="card"><div class="mh"><span id="mTitle"></span><button id="mX" class="btn-clear">✕</button></div><div id="mBody"></div></div></div>
 <canvas id="fx"></canvas>
 <div id="toast"></div>
@@ -343,7 +359,7 @@ async function logout(){
 onAuthStateChanged(auth, async user => {
   if (callRef || pc) endCall(true, false);
   unsubs.forEach(f => f()); unsubs = []; if (unsubChat) unsubChat();
-  dmWatch.forEach(f => f()); dmWatch.clear();
+  dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic();
   if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) { unsubSet(); unsubSet = null; } if (unsubTyping) { unsubTyping(); unsubTyping = null; }
   unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {};
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
@@ -388,6 +404,7 @@ onAuthStateChanged(auth, async user => {
     const d = s.data(); if (!d || isAdmin) return;
     if (d.target === 'all' || d.target === me) { toast('You were logged out by admin'); logout(); }
   }));
+  unsubs.push(startMusicWatch());
   // private warning pop-up from admin
   unsubs.push(onSnapshot(doc(db,'warn',me), s => {
     const d = s.data(); if (!d) return; const k = 'warnSeen_' + me;
@@ -1508,6 +1525,56 @@ $('monBtn').onclick = () => {
   const r = prompt('Two usernames, e.g.  alice,bob'); if (!r) return;
   const p = r.split(',').map(x => x.trim().toLowerCase()).filter(Boolean); if (p.length !== 2) return toast('Enter exactly two usernames');
   openChat('dm', p.sort().join('__'), 'Monitoring · ' + nm(p[0]) + ' & ' + nm(p[1]));
+};
+
+/* ---------- Music (Spotify embed, plays inside the page; VIP/admin can broadcast) ---------- */
+let musicCtl = {on:false, uri:'', by:''}, musicLocal = '', musicShown = '', musicSeen = '';
+const spotUri = t => { t = String(t || '').trim();
+  const m = t.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{22})/) || t.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{22})$/);
+  return m ? m[1] + '/' + m[2] : ''; };
+const musicBoss = () => isAdmin || isVip(me);
+const musicNow = () => musicCtl.on && musicCtl.uri ? musicCtl.uri : musicLocal;
+function drawMusic(){
+  const uri = musicNow(), follow = musicCtl.on && musicCtl.by !== me && !musicBoss() || (musicCtl.on && musicCtl.by !== me);
+  const live = $('musicLive'); live.style.display = musicCtl.on ? 'block' : 'none';
+  live.textContent = musicCtl.on ? '📡 ' + (musicCtl.by === me ? 'You are' : nm(musicCtl.by) + ' is') + ' playing music for everybody' : '';
+  $('musicPick').style.display = (musicCtl.on && !musicBoss()) ? 'none' : 'block';
+  $('musicVip').style.display = musicBoss() ? 'block' : 'none';
+  $('musicAll').checked = !!musicCtl.on;
+  if (uri !== musicShown) {                              // only rebuild the player when the song changes, so playback is not interrupted
+    musicShown = uri; const f = $('musicFrame'); f.innerHTML = '';
+    if (uri) f.append(h('iframe', {src:'https://open.spotify.com/embed/' + uri + '?utm_source=generator&theme=0', height: uri.startsWith('track') || uri.startsWith('episode') ? '152' : '352',
+      allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture', loading:'lazy'}));
+  }
+  $('musicBtn').classList.toggle('live', !!musicCtl.on);
+}
+function musicLoad(raw){
+  const u = spotUri(raw); if (!u) return toast('That is not a Spotify link');
+  if (musicCtl.on && !musicBoss()) return toast('Admin/VIP is choosing the music right now');
+  musicLocal = u; $('musicIn').value = '';
+  if (musicCtl.on && musicBoss()) setDoc(doc(db,'control','music'), {on:true, uri:u, by:me, at:Date.now()}).catch(e => toast('Failed: ' + e.code));
+  drawMusic();
+}
+function startMusicWatch(){
+  return onSnapshot(doc(db,'control','music'), s => {
+    const d = s.data() || {}; musicCtl = {on:!!d.on, uri:d.uri || '', by:d.by || ''};
+    if (musicCtl.on && musicCtl.by !== me) { const k = musicCtl.uri + '|' + d.at; if (k !== musicSeen) { musicSeen = k; toast('🎧 ' + nm(musicCtl.by) + ' is playing music for everybody. Open 🎵 Music'); } }
+    drawMusic();
+  }, () => {});
+}
+function resetMusic(){ musicCtl = {on:false, uri:'', by:''}; musicLocal = ''; musicShown = ''; musicSeen = ''; const f = $('musicFrame'); if (f) f.innerHTML = ''; const p = $('musicPanel'); if (p) p.style.display = 'none'; }
+$('musicBtn').onclick = () => { $('musicPanel').style.display = 'flex'; drawMusic(); };
+$('musicX').onclick = () => { $('musicPanel').style.display = 'none'; };   // hidden, not destroyed: the song keeps playing
+$('musicPanel').onclick = e => { if (e.target === $('musicPanel')) $('musicPanel').style.display = 'none'; };
+$('musicGo').onclick = () => musicLoad($('musicIn').value);
+$('musicIn').onkeydown = e => { if (e.key === 'Enter') musicLoad($('musicIn').value); };
+document.querySelectorAll('#musicPick .chip[data-u]').forEach(b => b.onclick = () => musicLoad('https://open.spotify.com/' + b.dataset.u));
+$('musicAll').onchange = async e => {
+  if (!musicBoss()) { e.target.checked = false; return; }
+  const on = e.target.checked, uri = musicNow();
+  if (on && !uri) { e.target.checked = false; return toast('Pick a song or playlist first'); }
+  try { await setDoc(doc(db,'control','music'), {on, uri: uri || musicCtl.uri, by:me, at:Date.now()}); logAudit(on ? 'music-all-on' : 'music-all-off', uri); toast(on ? '📡 Everybody now gets your music' : 'Music is back to personal'); }
+  catch (err) { e.target.checked = !on; toast('Failed: ' + err.code); }
 };
 
 /* modal */
