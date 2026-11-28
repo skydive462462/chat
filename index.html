@@ -238,6 +238,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
     <button class="btn-back" id="monBtn">Monitor DM</button>
     <button class="btn-back" id="actBtn">Activity</button>
     <button class="btn-back" id="auditBtn">Logs</button>
+    <button class="btn-back" id="typBtn"></button>
   </div>
   <div class="container">
     <div class="panel">
@@ -585,7 +586,7 @@ function updateTyping(){
   bar.textContent = names.length ? names.join(', ') + (names.length > 1 ? ' are typing…' : ' is typing…') : '';
 }
 $('msgIn').addEventListener('input', () => {
-  if (adm() || editing || !$('msgIn').value || !canSendIn(chat.kind, chat.id) || Date.now() - lastTypingWrite < 2500) return;   // admin ON stays invisible
+  if ((adm() && !typingShown()) || editing || !$('msgIn').value || !canSendIn(chat.kind, chat.id) || Date.now() - lastTypingWrite < 2500) return;   // admin ON stays invisible unless the admin chose to show typing
   lastTypingWrite = Date.now();
   setDoc(doc(db,'typing',readId()), {[me]: serverTimestamp()}, {merge:true}).catch(() => {});
 });
@@ -1491,11 +1492,16 @@ async function send(){
 $('sendBtn').onclick = send;
 /* ---------- admin ---------- */
 function adm(){ return isAdmin && adminOn; }
+// admin: show / hide MY "typing…" to other people (default hidden; saved on this device)
+const typingShown = () => localStorage.getItem('adminTyping') === '1';
+function drawTypBtn(){ const b = $('typBtn'); b.textContent = '⌨ My typing: ' + (typingShown() ? 'SHOWN' : 'HIDDEN'); }
+$('typBtn').onclick = () => { localStorage.setItem('adminTyping', typingShown() ? '0' : '1'); drawTypBtn();
+  toast(typingShown() ? 'Others will see when you type' : 'Your typing is hidden from others'); };
 function applyAdminUI(fromToggle){
   const vipMe = !isAdmin && isVip(me);
   $('whoami').textContent = nm(me) + (adm() ? ' (admin)' : '') + (vipMe ? ' 👑 VIP' : ''); $('whoami').className = vipMe ? 'vipname' : '';
   const vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? 'flex' : 'none'; };
-  vis('clearBtn', can('delall')); vis('kickAllBtn', adm()); vis('monBtn', can('monitor')); vis('actBtn', can('activity')); vis('auditBtn', can('logs'));
+  vis('clearBtn', can('delall')); vis('kickAllBtn', adm()); vis('monBtn', can('monitor')); vis('actBtn', can('activity')); vis('auditBtn', can('logs')); vis('typBtn', adm()); drawTypBtn();
   vis('adminBar', can('delall') || adm() || can('monitor') || can('activity') || can('logs'));
   vis('toolsBtn', ['lock','slow','announce','pin','mute','warn','delall','export'].some(can));
   const t = $('adminToggle'); t.style.display = isAdmin ? 'flex' : 'none'; t.textContent = 'Admin: ' + (adminOn ? 'ON' : 'OFF');
