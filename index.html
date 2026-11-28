@@ -102,11 +102,16 @@ select:focus{border-color:var(--neon-green)}option{background:var(--solid);color
 .rx.me{border-color:var(--grad-1);background:rgba(var(--g1-rgb),.16)}.rx:hover{transform:none;box-shadow:none}
 #modal{display:none;position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
 #modal .card{width:min(580px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--solid);border:1px solid var(--neon-border);border-radius:22px;padding:18px 20px;box-shadow:0 0 60px rgba(var(--g1-rgb),.18)}
-#musicPanel{display:none;position:fixed;inset:0;z-index:179;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
-#musicPanel .card{width:min(580px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--solid);border:1px solid var(--neon-border);border-radius:22px;padding:18px 20px;box-shadow:0 0 60px rgba(var(--g1-rgb),.18)}
-#musicPanel iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:rgba(0,0,0,.25)}
-#musicBtn.live{box-shadow:0 0 14px var(--neon-green);border-color:var(--neon-green)}
-@media(max-width:640px){#musicPanel{align-items:flex-end;padding:0}#musicPanel .card{border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+#musicPanel,#ytPanel{display:none;position:fixed;inset:0;z-index:179;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px}
+#musicPanel .card,#ytPanel .card{width:min(580px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--solid);border:1px solid var(--neon-border);border-radius:22px;padding:18px 20px;box-shadow:0 0 60px rgba(var(--g1-rgb),.18)}
+#ytPanel iframe{aspect-ratio:16/9;height:auto}
+#ytRes{max-height:38vh;overflow:auto;margin-top:8px}
+.ytr{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;cursor:pointer}.ytr:hover{background:rgba(var(--ov),.08)}.ytr img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 auto}.ytr b{font-size:13px;display:block}.ytr span{font-size:11px;color:var(--muted)}
+#musicPanel iframe,#ytPanel iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:rgba(0,0,0,.25)}
+#musicBtn.live,#ytBtn.live{box-shadow:0 0 14px var(--neon-green);border-color:var(--neon-green)}
+@media(max-width:640px){#musicPanel,#ytPanel{align-items:flex-end;padding:0}#musicPanel .card,#ytPanel .card{border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+.chatimg{display:block;max-width:min(300px,100%);max-height:320px;border-radius:12px;margin-top:6px;cursor:zoom-in;background:rgba(var(--ov),.06)}
+#lightbox{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.9);align-items:center;justify-content:center;cursor:zoom-out}#lightbox img{max-width:96vw;max-height:92vh;border-radius:8px}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:16px;font-weight:900}
 .mh button{padding:2px 10px;font-size:12px}
 .sec{padding:12px 0;border-bottom:1px solid var(--neon-border)}.sec:last-child{border:none}
@@ -226,6 +231,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <button id="starsBtn" class="btn-back">⭐ Saved</button>
       <button id="setBtn" class="btn-back">⚙ Settings</button>
       <button id="musicBtn" class="btn-back">🎵 Music</button>
+      <button id="ytBtn" class="btn-back">▶ YouTube</button>
       <button id="soundBtn" class="btn-back">🔔 Alert</button>
       <button id="themeBtn" class="btn-back">🎨 Theme</button>
       <button id="notifBtn" class="btn-back">Enable notifications</button>
@@ -255,6 +261,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <div id="suggest"></div>
       <div id="sendbar">
         <input id="msgIn" placeholder="Message… use @username to notify someone" autocomplete="off">
+        <button id="imgBtn" class="btn-back" title="Send a photo" style="padding:10px 14px;font-size:16px">📷</button><input id="imgFile" type="file" accept="image/*" style="display:none">
         <button id="fxBtn" class="btn-back" title="Effects &amp; message styles">✨</button>
         <button id="sendBtn">Send</button>
       </div>
@@ -280,6 +287,16 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
   <div id="musicVip" class="sec" style="display:none"><label class="pw"><input type="checkbox" id="musicAll"><span>📡 <b>Play for everybody</b>: everyone's player switches to what you pick (they press play themselves).</span></label></div>
   <div id="musicFrame"></div>
 </div></div>
+<div id="ytPanel"><div class="card"><div class="mh"><span>▶ YouTube</span><button id="ytX" class="btn-clear">✕</button></div>
+  <div id="ytLive" class="hint" style="display:none;color:var(--neon-green);font-weight:700"></div>
+  <div id="ytPick">
+    <div class="row" style="margin-top:8px"><input id="ytIn" placeholder="Search YouTube, or paste a video / Shorts / playlist link"><button id="ytGo">🔍 Go</button></div>
+    <div id="ytRes"></div>
+  </div>
+  <div id="ytVip" class="sec" style="display:none"><label class="pw"><input type="checkbox" id="ytAll"><span>📡 <b>Watch for everybody</b>: everyone's player switches to the video you pick (they press play themselves).</span></label></div>
+  <div id="ytFrame"></div>
+</div></div>
+<div id="lightbox"><img alt=""></div>
 <div id="modal"><div class="card"><div class="mh"><span id="mTitle"></span><button id="mX" class="btn-clear">✕</button></div><div id="mBody"></div></div></div>
 <canvas id="fx"></canvas>
 <div id="toast"></div>
@@ -360,7 +377,7 @@ async function logout(){
 onAuthStateChanged(auth, async user => {
   if (callRef || pc) endCall(true, false);
   unsubs.forEach(f => f()); unsubs = []; if (unsubChat) unsubChat();
-  dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic();
+  dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic(); resetYt();
   if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) { unsubSet(); unsubSet = null; } if (unsubTyping) { unsubTyping(); unsubTyping = null; }
   unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {};
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
@@ -405,7 +422,7 @@ onAuthStateChanged(auth, async user => {
     const d = s.data(); if (!d || isAdmin) return;
     if (d.target === 'all' || d.target === me) { toast('You were logged out by admin'); logout(); }
   }));
-  unsubs.push(startMusicWatch());
+  unsubs.push(startMusicWatch()); unsubs.push(startYtWatch());
   // private warning pop-up from admin
   unsubs.push(onSnapshot(doc(db,'warn',me), s => {
     const d = s.data(); if (!d) return; const k = 'warnSeen_' + me;
@@ -1406,7 +1423,10 @@ function render(){
     } else { tx.innerHTML = fmtText(m.text);
       if (m.st === 'spoiler') { if (revealed.has(d.id)) el.classList.add('rev');
         tx.onclick = ev => { ev.stopPropagation(); if (revealed.has(d.id)) revealed.delete(d.id); else revealed.add(d.id); el.classList.toggle('rev'); }; } }
-    el.append(tx);
+    const isImg = !gone && /^[a-f0-9]{32}$/.test(m.img || '');
+    if (!(isImg && m.text === '📷 Photo')) el.append(tx);
+    if (isImg) { const im = h('img', {class:'chatimg', loading:'lazy', alt:'photo', src:WORKER_URL + '?img=' + m.img});
+      im.onclick = ev => { ev.stopPropagation(); $('lightbox').firstChild.src = im.src; $('lightbox').style.display = 'flex'; }; el.append(im); }
     const rxs = gone ? [] : RX.filter(([k]) => ((m.reactions || {})[k] || []).length);
     if (rxs.length) {
       const row = h('div', {class:'rxrow'});
@@ -1490,6 +1510,50 @@ async function send(){
   } catch (e) { if (!$('msgIn').value) $('msgIn').value = raw; toast(e.code === 'permission-denied' ? 'Blocked: chat locked, you are muted, slow mode is on, or the effect is not allowed' : 'Send failed: ' + e.code); }
 }
 $('sendBtn').onclick = send;
+/* ---------- photos: compressed in the browser, stored by the worker in the separate image project ---------- */
+$('lightbox').onclick = () => { $('lightbox').style.display = 'none'; };
+function compressImg(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not an image')); };
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      let max = 1400, q = 0.8;
+      for (let i = 0; i < 8; i++) {
+        const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const d = c.toDataURL('image/jpeg', q).split(',')[1];
+        if (d.length <= 640000) return res(d);        // worker accepts up to ~700k characters
+        q -= 0.1; max = Math.round(max * 0.85);
+      }
+      rej(new Error('too big'));
+    };
+    im.src = url;
+  });
+}
+async function sendImage(file){
+  if (!WORKER_URL || !auth.currentUser) return toast('Photos need the worker');
+  if (editing) return toast('Finish editing first');
+  const cs = composerState(); if (!cs.ok || cs.soft) return toast(cs.msg);
+  const caption = $('msgIn').value.trim().slice(0, 500), c = chat, r = replyTo;
+  toast('📷 Sending photo…');
+  try {
+    const img = await compressImg(file), idToken = await auth.currentUser.getIdToken();
+    const resp = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'imgup', img})});
+    if (!resp.ok) throw new Error((await resp.text()) || resp.status);
+    const {id} = await resp.json(); if (!id) throw new Error('no id');
+    const text = caption || '📷 Photo';
+    $('msgIn').value = ''; localStorage.removeItem(draftKey(readId())); clearCompose();
+    const data = {from:me, name:nm(me), text, img:id, ts:serverTimestamp()}; if (r) data.reply = r;
+    const key = readId(), b = writeBatch(db);
+    b.set(doc(colRef()), data);
+    if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});
+    await b.commit(); pingWorker(c, caption || '📷 Photo'); $('toast').style.display = 'none';
+  } catch (e) { toast(/img not set up/.test(e.message) ? 'Photo storage is not set up yet' : 'Photo failed: ' + (e.code || e.message)); }
+}
+$('imgBtn').onclick = () => $('imgFile').click();
+$('imgFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) sendImage(f); };
 /* ---------- admin ---------- */
 function adm(){ return isAdmin && adminOn; }
 // admin: show / hide MY "typing…" to other people (default hidden; saved on this device)
@@ -1580,6 +1644,72 @@ $('musicAll').onchange = async e => {
   const on = e.target.checked, uri = musicNow();
   if (on && !uri) { e.target.checked = false; return toast('Pick a song or playlist first'); }
   try { await setDoc(doc(db,'control','music'), {on, uri: uri || musicCtl.uri, by:me, at:Date.now()}); logAudit(on ? 'music-all-on' : 'music-all-off', uri); toast(on ? '📡 Everybody now gets your music' : 'Music is back to personal'); }
+  catch (err) { e.target.checked = !on; toast('Failed: ' + err.code); }
+};
+
+/* ---------- YouTube (embedded player + search through the worker; admin/VIP can broadcast) ---------- */
+let ytCtl = {on:false, src:'', by:''}, ytLocal = '', ytShown = '', ytSeen = '';
+// -> 'v/VIDEOID' or 'pl/PLAYLISTID' or ''
+const ytParse = t => { t = String(t || '').trim(); let m;
+  if ((m = t.match(/[?&]list=([A-Za-z0-9_-]{10,60})/)) && !/[?&]v=/.test(t) && /youtube\.com/.test(t)) return 'pl/' + m[1];
+  if ((m = t.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|v\/)|[?&]v=)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/))) return 'v/' + m[1];
+  return ''; };
+const ytBoss = () => isAdmin || isVip(me);
+const ytNow = () => ytCtl.on && ytCtl.src ? ytCtl.src : ytLocal;
+function drawYt(){
+  const src = ytNow(), live = $('ytLive');
+  live.style.display = ytCtl.on ? 'block' : 'none';
+  live.textContent = ytCtl.on ? '📡 ' + (ytCtl.by === me ? 'You are' : nm(ytCtl.by) + ' is') + ' showing a video for everybody' : '';
+  $('ytPick').style.display = (ytCtl.on && !ytBoss()) ? 'none' : 'block';
+  $('ytVip').style.display = ytBoss() ? 'block' : 'none';
+  $('ytAll').checked = !!ytCtl.on;
+  if (src !== ytShown) {                                   // rebuild only when the video changes
+    ytShown = src; const f = $('ytFrame'); f.innerHTML = '';
+    if (src) { const [k, id] = src.split('/');
+      f.append(h('iframe', {src:'https://www.youtube.com/embed/' + (k === 'pl' ? 'videoseries?list=' + id + '&' : id + '?') + 'rel=0&playsinline=1',
+        allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen', allowfullscreen:'', referrerpolicy:'strict-origin-when-cross-origin'})); }
+  }
+  $('ytBtn').classList.toggle('live', !!ytCtl.on);
+}
+function ytLoad(src){
+  if (ytCtl.on && !ytBoss()) return toast('Admin/VIP is choosing the video right now');
+  ytLocal = src;
+  if (ytCtl.on && ytBoss()) setDoc(doc(db,'control','youtube'), {on:true, src, by:me, at:Date.now()}).catch(e => toast('Failed: ' + e.code));
+  drawYt();
+}
+async function ytSearch(q){
+  const box = $('ytRes'); box.innerHTML = ''; box.append(h('p', {class:'hint', text:'Searching…'}));
+  try {
+    const idToken = await auth.currentUser.getIdToken();
+    const r = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'yt', q})});
+    const d = await r.json(); box.innerHTML = '';
+    if (d.error) return box.append(h('p', {class:'hint', text:'Search is not available: ' + d.error}));
+    if (!(d.items || []).length) return box.append(h('p', {class:'hint', text:'No results.'}));
+    d.items.forEach(v => box.append(h('div', {class:'ytr', onclick: () => ytLoad('v/' + v.id)}, h('img', {src:v.thumb, alt:'', loading:'lazy'}), h('div', {}, h('b', {text:v.title}), h('span', {text:v.channel})))));
+  } catch { box.innerHTML = ''; box.append(h('p', {class:'hint', text:'Search failed. Try again, or paste a link.'})); }
+}
+function ytGo(){
+  const t = $('ytIn').value.trim(); if (!t) return;
+  const src = ytParse(t);
+  if (src) { $('ytIn').value = ''; $('ytRes').innerHTML = ''; ytLoad(src); } else if (/^https?:\/\//i.test(t)) toast('That is not a YouTube link'); else ytSearch(t);
+}
+function startYtWatch(){
+  return onSnapshot(doc(db,'control','youtube'), s => {
+    const d = s.data() || {}; ytCtl = {on:!!d.on, src:d.src || '', by:d.by || ''};
+    if (ytCtl.on && ytCtl.by !== me) { const k = ytCtl.src + '|' + d.at; if (k !== ytSeen) { ytSeen = k; toast('📺 ' + nm(ytCtl.by) + ' is showing a video for everybody. Open ▶ YouTube'); } }
+    drawYt();
+  }, () => {});
+}
+function resetYt(){ ytCtl = {on:false, src:'', by:''}; ytLocal = ''; ytShown = ''; ytSeen = ''; const f = $('ytFrame'); if (f) f.innerHTML = ''; const p = $('ytPanel'); if (p) p.style.display = 'none'; }
+$('ytBtn').onclick = () => { $('ytPanel').style.display = 'flex'; drawYt(); };
+$('ytX').onclick = () => { $('ytPanel').style.display = 'none'; };    // hidden, not destroyed: the video keeps playing
+$('ytPanel').onclick = e => { if (e.target === $('ytPanel')) $('ytPanel').style.display = 'none'; };
+$('ytGo').onclick = ytGo; $('ytIn').onkeydown = e => { if (e.key === 'Enter') ytGo(); };
+$('ytAll').onchange = async e => {
+  if (!ytBoss()) { e.target.checked = false; return; }
+  const on = e.target.checked, src = ytNow();
+  if (on && !src) { e.target.checked = false; return toast('Pick a video first'); }
+  try { await setDoc(doc(db,'control','youtube'), {on, src: src || ytCtl.src, by:me, at:Date.now()}); logAudit(on ? 'youtube-all-on' : 'youtube-all-off', src); toast(on ? '📺 Everybody now gets your video' : 'YouTube is back to personal'); }
   catch (err) { e.target.checked = !on; toast('Failed: ' + err.code); }
 };
 
