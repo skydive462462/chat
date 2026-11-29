@@ -90,7 +90,6 @@ select:focus{border-color:var(--neon-green)}option{background:var(--solid);color
 .opt{width:100%;margin:5px 0;padding:14px;font-size:13px}.opt.on{background:var(--neon-green);color:var(--on-acc)}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .sw{height:70px;border-radius:14px;border:2px solid var(--neon-border);color:#fff;text-shadow:0 1px 4px #000;font-size:12px}.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--neon-green)}
-#adminBar{display:none;gap:10px;padding:8px 24px;background:rgba(255,0,100,.06);border-bottom:1px solid var(--neon-border);flex-wrap:wrap}
 #annBar{display:none;padding:9px 18px;background:rgba(255,200,0,.1);border-bottom:1px solid rgba(255,200,0,.35);color:var(--ann);font-size:13px;font-weight:700;word-break:break-word}
 #pinBar{display:none;align-items:center;gap:10px;padding:8px 18px;background:rgba(var(--g3-rgb),.07);border-bottom:1px solid var(--neon-border);font-size:12px;color:var(--sub)}
 #pinTxt{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -128,7 +127,6 @@ select:focus{border-color:var(--neon-green)}option{background:var(--solid);color
   header{padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
   .logo{font-size:1.1rem}
   .tool-bar{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tool-bar>*{flex:0 0 auto}
-  #adminBar{padding:6px 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#adminBar>*{flex:0 0 auto}
   .container{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:8px;gap:8px}
   .container>.panel:first-child .panel-header{display:none}
   #members{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px;gap:8px}
@@ -208,6 +206,48 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 .msg.st-godmode{border:2px solid transparent;background:linear-gradient(var(--solid),var(--solid)) padding-box,linear-gradient(90deg,#ff0080,#00e5ff,#ffe600,#ff0080) border-box;background-size:auto,300% 100%;animation:godb 3s linear infinite}
 @keyframes godb{to{background-position:0 0,300% 0}}.st-godmode .txt{font-size:calc(19px*var(--fs,1));font-weight:900}
 @media(prefers-reduced-motion:reduce){.st-rgb .txt,.st-flame .txt,.st-static .txt,.st-bounce .txt,.st-gold .txt,.st-gem .txt,.st-holo .txt,.st-prism .txt,.msg.st-alert,.msg.st-godmode,.vipname,:root[data-frame] .av{animation:none!important}}
+#viewBar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 24px;background:linear-gradient(90deg,rgba(255,200,0,.22),rgba(255,120,0,.18));border-bottom:2px solid #ffb300;font-size:13px;font-weight:700;color:var(--text)}
+#viewBar span{flex:1;min-width:200px}#viewBar button{padding:5px 14px;font-size:11px}
+/* ===== v3: grouped header + admin menu, badges, stickers, theme preview ===== */
+.hbtn{padding:8px 13px;font-size:12px;letter-spacing:.3px;text-transform:none;gap:4px}
+.hbtn.adm{border-color:#ff4b2b;color:#ff4b2b}.hbtn.adm:hover,.hbtn.adm.on{background:#ff4b2b;color:#fff;box-shadow:0 0 24px rgba(255,75,43,.5)}
+#adminBar{display:none;flex-direction:column;gap:12px;position:fixed;top:64px;right:14px;width:min(330px,calc(100vw - 28px));max-height:calc(100vh - 84px);overflow:auto;z-index:150;background:var(--solid);border:1px solid var(--neon-border);border-radius:18px;padding:14px;box-shadow:0 12px 50px rgba(0,0,0,.55)}
+#adminBar.open{display:flex}
+.mgrp{display:flex;flex-direction:column;gap:6px}.mgrp h5{margin:0 0 2px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}.mgrp.danger h5{color:#ff4b2b}
+#adminBar button{justify-content:flex-start;width:100%;text-transform:none;letter-spacing:0;font-size:13px;padding:9px 12px;font-weight:700}
+#plusMenu{display:none;gap:8px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--neon-border)}#plusMenu.open{display:flex}
+#plusMenu button{padding:7px 12px;font-size:12px;text-transform:none;letter-spacing:0}
+#plusBtn{font-size:18px;padding:6px 14px}#plusBtn.on{background:var(--grad-3);color:var(--on-acc)}
+#ttlBtn.on{box-shadow:0 0 12px var(--neon-green)}
+@media(max-width:760px){.hbtn .lbl{display:none}.hbtn{padding:8px 11px;font-size:15px}.hbtn.out .lbl{display:inline;font-size:11px}
+  #adminBar{top:auto;bottom:0;left:0;right:0;width:100%;border-radius:22px 22px 0 0;max-height:78vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+.lvl{display:inline-block;margin:0 6px 0 0;padding:0 7px;border-radius:9px;font-size:9px;font-weight:900;letter-spacing:.5px;border:1px solid var(--neon-border);color:var(--sub);vertical-align:middle;white-space:nowrap;-webkit-text-fill-color:var(--sub)}
+.adminchip{display:inline-block;margin:0 6px 0 -2px;padding:0 7px;border-radius:9px;font-size:9px;font-weight:900;letter-spacing:1px;background:#ff4b2b;color:#fff;-webkit-text-fill-color:#fff;vertical-align:middle;text-transform:uppercase}
+.vipbadge.big{font-size:12px;padding:3px 12px}
+.stk{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:10px 20px;margin-top:6px;border-radius:18px;background:rgba(var(--ov),.06);border:1px solid var(--neon-border);animation:stkPop .5s cubic-bezier(.2,1.6,.4,1)}
+.stk .big{font-size:64px;line-height:1.1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.stk .cap{font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--sub)}
+.stk.vip{border-color:#ffd700;background:linear-gradient(135deg,rgba(255,215,0,.16),rgba(255,140,0,.08));box-shadow:0 0 18px rgba(255,215,0,.3)}.stk.vip .cap{color:#ffd700}.stk.vip .big{animation:stkFloat 2.2s ease-in-out infinite}
+@keyframes stkPop{from{transform:scale(.2);opacity:0}}@keyframes stkFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.stkgrid button{flex-direction:column;padding:10px 4px;text-transform:none;letter-spacing:0;font-size:11px;gap:2px}.stkgrid button .e{font-size:34px}.stkgrid button.lock{opacity:.5}
+.rx.vipx{border-color:#ffd700}
+.acts .picker button.vx{filter:drop-shadow(0 0 4px #ffd700)}
+.picker{flex-wrap:wrap}.picker.vp{border-left:1px solid var(--neon-border);padding-left:6px}
+.msg.toy .txt{font-weight:700}
+.dmexp{font-size:10px;color:var(--muted);margin-left:6px}
+.tprev{border-radius:16px;overflow:hidden;border:1px solid var(--neon-border);margin-bottom:10px}
+.tprev .ph{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;font-weight:900}
+.tprev .pb{display:flex;gap:8px;padding:8px}
+.tprev .pm{width:28%;border-radius:10px;padding:6px;font-size:10px;display:flex;flex-direction:column;gap:5px}
+.tprev .pc{flex:1;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:11px}
+.tprev .bub{padding:6px 10px;border-radius:10px;max-width:82%}
+.tprev .pin{display:flex;gap:6px;margin-top:2px}.tprev .pin i{flex:1;border-radius:8px;padding:6px 8px;font-style:normal;font-size:10px;opacity:.85}.tprev .pin b{border-radius:8px;padding:6px 12px;font-size:10px}
+.prevbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.srow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.srow select{flex:1;min-width:140px}.srow button{padding:6px 12px;font-size:11px}
+.lbrow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px}.lbrow .xp{margin-left:auto;color:var(--muted);font-size:11px}
+.xpbar{height:10px;border-radius:6px;background:rgba(var(--ov),.1);overflow:hidden;margin:6px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--grad-1),var(--grad-3));border-radius:6px;transition:width .5s}
+.bdg{display:flex;flex-wrap:wrap;gap:8px}.bdg span{padding:5px 10px;border-radius:12px;border:1px solid var(--neon-border);font-size:12px}.bdg span.got{border-color:var(--neon-green);background:rgba(var(--ng-rgb),.12)}.bdg span.no{opacity:.4}
 </style>
 </head>
 <body>
@@ -227,24 +267,36 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
     <div class="logo">NEON // CHAT</div>
     <div class="tool-bar">
       <span id="whoami"></span>
-      <button id="adminToggle" class="btn-back" style="display:none"></button>
-      <button id="starsBtn" class="btn-back">⭐ Saved</button>
-      <button id="setBtn" class="btn-back">⚙ Settings</button>
-      <button id="musicBtn" class="btn-back">🎵 Music</button>
-      <button id="ytBtn" class="btn-back">▶ YouTube</button>
-      <button id="soundBtn" class="btn-back">🔔 Alert</button>
-      <button id="themeBtn" class="btn-back">🎨 Theme</button>
-      <button id="notifBtn" class="btn-back">Enable notifications</button>
-      <button class="btn-clear" id="outBtn">Log out</button>
+      <button id="musicBtn" class="btn-back hbtn" title="Music">🎵<span class="lbl"> Music</span></button>
+      <button id="ytBtn" class="btn-back hbtn" title="YouTube">▶<span class="lbl"> YouTube</span></button>
+      <button id="starsBtn" class="btn-back hbtn" title="Saved messages">⭐<span class="lbl"> Saved</span></button>
+      <button id="setBtn" class="btn-back hbtn" title="Settings">⚙<span class="lbl"> Settings</span></button>
+      <button id="adminMenuBtn" class="hbtn adm" style="display:none" title="Admin menu">🛡<span class="lbl"> Admin</span></button>
+      <button id="notifBtn" class="btn-back hbtn" title="Notifications">🔔 Enable notifications</button>
+      <button class="btn-clear hbtn out" id="outBtn">⏻<span class="lbl"> Log out</span></button>
     </div>
   </header>
+  <div id="viewBar"></div>
   <div id="adminBar">
-    <button class="btn-clear" id="clearBtn">Clear history</button>
-    <button class="btn-clear" id="kickAllBtn">Log out others</button>
-    <button class="btn-back" id="monBtn">Monitor DM</button>
-    <button class="btn-back" id="actBtn">Activity</button>
-    <button class="btn-back" id="auditBtn">Logs</button>
-    <button class="btn-back" id="typBtn"></button>
+    <div class="mgrp"><h5>Mode</h5>
+      <button id="adminToggle" class="btn-back" style="display:none"></button>
+      <button class="btn-back" id="typBtn"></button>
+      <button class="btn-back" id="autoBtn"></button>
+      <button class="btn-back" id="viewBtn">👁 Preview as another user</button>
+    </div>
+    <div class="mgrp"><h5>Watch</h5>
+      <button class="btn-back" id="monBtn">🕵 Monitor a private chat</button>
+      <button class="btn-back" id="actBtn">📊 Activity</button>
+      <button class="btn-back" id="auditBtn">📜 Logs</button>
+    </div>
+    <div class="mgrp"><h5>Broadcast &amp; system</h5>
+      <button class="btn-back" id="bcBtn">📢 Message everyone privately</button>
+      <button class="btn-back" id="updBtn">🔄 Force update for everyone</button>
+    </div>
+    <div class="mgrp danger"><h5>Danger zone</h5>
+      <button class="btn-clear" id="clearBtn">🗑 Clear this chat's history</button>
+      <button class="btn-clear" id="kickAllBtn">⏏ Log out everyone else</button>
+    </div>
   </div>
   <div class="container">
     <div class="panel">
@@ -252,17 +304,22 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <div id="members"></div>
     </div>
     <div class="panel">
-      <div class="panel-header"><span><span id="chatTitle">Group chat</span><small id="chatSub"></small></span><span style="display:flex;gap:10px;align-items:center"><button id="toolsBtn" class="btn-back" style="display:none;padding:5px 12px">🛠 Tools</button><button id="callBtn" style="display:none;padding:5px 12px">📞 Call</button><div class="dot" style="background:var(--grad-3);box-shadow:0 0 8px var(--grad-3)"></div></span></div>
+      <div class="panel-header"><span><span id="chatTitle">Group chat</span><small id="chatSub"></small></span><span style="display:flex;gap:10px;align-items:center"><button id="toolsBtn" class="btn-back" style="display:none;padding:5px 12px">🛠 Tools</button><button id="ttlBtn" class="btn-back" style="display:none;padding:5px 12px" title="Disappearing messages">⏱ Off</button><button id="callBtn" style="display:none;padding:5px 12px">📞 Call</button><div class="dot" style="background:var(--grad-3);box-shadow:0 0 8px var(--grad-3)"></div></span></div>
       <div id="annBar"></div>
       <div id="pinBar"><span id="pinTxt"></span><button id="unpinBtn">✕</button></div>
       <div id="msgWrap"><div id="msgs"></div><button id="jumpBtn">⬇</button></div>
       <div id="typingBar"></div>
       <div id="replyBar"><span id="replyTxt"></span><button id="replyX">✕</button></div>
       <div id="suggest"></div>
+      <div id="plusMenu">
+        <button id="imgBtn" class="btn-back">📷 Photo</button><input id="imgFile" type="file" accept="image/*" style="display:none">
+        <button id="fxBtn" class="btn-back">✨ Effects &amp; styles</button>
+        <button id="stkBtn" class="btn-back">🏷 Stickers</button>
+        <button id="toyBtn" class="btn-back">🎲 Slash toys</button>
+      </div>
       <div id="sendbar">
+        <button id="plusBtn" class="btn-back" title="Photo, effects, stickers, toys">＋</button>
         <input id="msgIn" placeholder="Message… use @username to notify someone" autocomplete="off">
-        <button id="imgBtn" class="btn-back" title="Send a photo" style="padding:10px 14px;font-size:16px">📷</button><input id="imgFile" type="file" accept="image/*" style="display:none">
-        <button id="fxBtn" class="btn-back" title="Effects &amp; message styles">✨</button>
         <button id="sendBtn">Send</button>
       </div>
     </div>
@@ -334,7 +391,8 @@ const ADMIN_EMAIL = "admin@sky.com";
 const NAMES = {
   admin: "SKY",
   rainbow: "rainbow",
-  daksh: "light"
+  daksh: "light",
+  tester: "tester"
 };
 /* ============================================ */
 
@@ -355,6 +413,126 @@ const isVip = u => !!(rolesMap[u] && rolesMap[u].vip);
 const hasPerm = p => !!(rolesMap[me] && rolesMap[me].vip && (rolesMap[me].perms || []).includes(p));
 // admin powers: the admin (with Admin ON) has all of them, a VIP only the ones the admin ticked
 const can = p => adm() || (!isAdmin && hasPerm(p));
+
+/* ---------- v3: VIP badges, XP + levels, VIP reactions, stickers, slash toys, disappearing DMs ---------- */
+// VIP badge titles: every VIP picks one in Settings → Profile (ids must match firestore.rules)
+const VIP_BADGES = [['crown','👑','Overlord'], ['diamond','💎','Diamond Mind'], ['flame','🔥','Inferno'], ['bolt','⚡','Stormcaller'],
+  ['galaxy','🌌','Star Walker'], ['dragon','🐉','Dragon Heart'], ['phoenix','🦅','Phoenix'], ['ghost','👻','Phantom Prince'],
+  ['wolf','🐺','Lone Wolf'], ['mage','🧙','Arch Mage'], ['ninja','🥷','Shadow Blade'], ['comet','☄️','Comet Rider'],
+  ['sakura','🌸','Sakura Knight'], ['trophy','🏆','Champion'], ['rocket','🚀','Skybreaker'], ['eye','🧿','All-Seeing']];
+// level badges: [from level, icon, name]
+const LEVEL_BADGES = [[1,'🐣','Fresh Egg'], [2,'🌱','Sprout'], [3,'💬','Chatterbox'], [5,'🦉','Night Owl'], [7,'⚡','Spark Plug'], [10,'🔥','Trailblazer'],
+  [14,'🧭','Pathfinder'], [18,'👻','Phantom'], [22,'🏆','Legend'], [28,'🐉','Mythic'], [35,'♾️','Immortal']];
+const xpOf = u => (userDocs[u] && userDocs[u].xp) | 0;
+const levelOf = xp => Math.floor(Math.sqrt(xp / 40)) + 1;      // level L starts at 40 * (L-1)^2 XP
+const xpFor = lv => 40 * (lv - 1) * (lv - 1);
+const lvBadge = lv => [...LEVEL_BADGES].reverse().find(b => lv >= b[0]) || LEVEL_BADGES[0];
+const vipBadgeOf = u => { const id = (userDocs[u] || {}).badge; return VIP_BADGES.find(b => b[0] === id); };
+// the little chips shown after a name: admin / VIP title + level
+function nameChips(u){
+  const out = [], lv = levelOf(xpOf(u)), lb = lvBadge(lv), vb = vipBadgeOf(u);
+  if (u === 'admin') out.push(h('span', {class:'adminchip', text: vb ? vb[1] + ' ' + vb[2] : 'ADMIN'}));
+  else if (isVip(u)) out.push(h('span', {class:'vipbadge', text: vb ? vb[1] + ' ' + vb[2] : 'VIP', title:'VIP'}));
+  out.push(h('span', {class:'lvl', text: lb[1] + ' Lv ' + lv, title: lb[2] + ' · ' + xpOf(u) + ' XP'}));
+  return out;
+}
+// XP: +3 per message (counted at most every 4 s), +20 once a day. Written in small steps (the rules cap it).
+let xpPending = 0, xpLast = 0, xpCounted = 0, xpT = 0, xpFail = 0, xpInit = false, lastLevelSeen = 1;
+function addXp(n){ const now = Date.now(); if (now - xpCounted < 4000) return; xpCounted = now; xpPending += n; flushXpSoon(); }
+function flushXpSoon(){ clearTimeout(xpT); xpT = setTimeout(flushXp, Math.max(500, 11000 - (Date.now() - xpLast))); }
+async function flushXp(){
+  if (!xpPending || !me || xpFail > 3) return;
+  const gain = Math.min(xpPending, 60); xpLast = Date.now();
+  try { await setDoc(doc(db,'users',me), {xp: xpOf(me) + gain, xpAt: serverTimestamp()}, {merge:true}); xpPending -= gain; xpFail = 0; if (xpPending > 0) flushXpSoon(); }
+  catch { xpFail++; flushXpSoon(); }
+}
+function xpTick(){      // called on every users snapshot
+  const lv = levelOf(xpOf(me));
+  if (!xpInit) { xpInit = true; lastLevelSeen = lv; const day = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('xpDay_' + me) !== day) { localStorage.setItem('xpDay_' + me, day); xpPending += 20; flushXpSoon(); } return; }
+  if (lv > lastLevelSeen) { const b = lvBadge(lv); toast('🎉 Level ' + lv + '! ' + b[1] + ' ' + b[2]); try { playFx('confetti'); } catch {} }
+  lastLevelSeen = lv;
+}
+// reactions: 6 for everyone + 6 VIP-only (keys must match firestore.rules)
+const RXV = [['crown','👑'], ['gem','💎'], ['rocket','🚀'], ['star','🌟'], ['party','🥳'], ['glow','✨']];
+// stickers: 12 for everyone + 12 VIP-only
+const STK_PUB = [['hi','👋','Hello'], ['gm','🌅','Good morning'], ['gn','🌙','Good night'], ['lol','🤣','LOL'], ['ok','👌','Okay'], ['thx','🙏','Thanks'],
+  ['brb','⏳','BRB'], ['love','💖','Love it'], ['hype','🔥','Hype'], ['rip','💀','RIP'], ['wow','🤯','Mind blown'], ['sus','🤨','Sus']];
+const STK_VIP = [['boss','😎','Boss mode'], ['crownme','👑','Bow down'], ['rich','🤑','Rich vibes'], ['magic','🪄','Magic'], ['cosmic','🌌','Cosmic'], ['dragon','🐉','Dragon power'],
+  ['diamond','💎','Flawless'], ['rocketx','🚀','To the moon'], ['legend','🏆','Legendary'], ['aura','✨','+1000 aura'], ['phoenix','🦅','Rise again'], ['ghosted','👻','Ghosted']];
+const STK = Object.fromEntries([...STK_PUB.map(x => [x[0], {e:x[1], t:x[2], vip:false}]), ...STK_VIP.map(x => [x[0], {e:x[1], t:x[2], vip:true}])]);
+const expField = () => (chat.kind === 'dm' && (settings.ttl | 0) > 0) ? {exp:new Date(Date.now() + settings.ttl * 1000)} : {};
+async function commitMsg(data){
+  const key = readId(), b = writeBatch(db); b.set(doc(colRef()), data);
+  if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});
+  await b.commit();
+}
+async function sendSticker(id){
+  const s = STK[id]; if (!s) return;
+  if (s.vip && !vipOK()) return toast('👑 VIP-only sticker');
+  if (editing) return toast('Finish editing first');
+  const cs = composerState(); if (!cs.ok || cs.soft) return toast(cs.msg);
+  closeModal(); const c = chat, r = replyTo; clearCompose();
+  const data = {from:me, name:nm(me), text:s.e + ' ' + s.t, stk:id, ts:serverTimestamp(), ...expField()}; if (r) data.reply = r;
+  try { await commitMsg(data); pingWorker(c, s.e + ' ' + s.t); addXp(3); }
+  catch (e) { toast(e.code === 'permission-denied' ? 'Blocked: chat locked, you are muted, slow mode is on, or that sticker is VIP-only' : 'Send failed: ' + e.code); }
+}
+function showStickers(){
+  const b = openModal('Stickers', 'stickers');
+  const grid = (list, vip) => h('div', {class:'stkgrid'}, list.map(([id, e, t]) => h('button', {class:(vip && !vipOK()) ? 'lock' : 'btn-back', title:t,
+    onclick: () => sendSticker(id)}, h('span', {class:'e', text:e}), h('span', {text:t}))));
+  b.append(h('div', {class:'sec'}, h('h4', {text:'Everyone'}), grid(STK_PUB, false)),
+    h('div', {class:'sec'}, h('h4', {text:'👑 VIP stickers' + (vipOK() ? '' : '  🔒')}), grid(STK_VIP, true)),
+    h('p', {class:'hint', text:'Tap a sticker to send it right away.'}));
+}
+// slash toys: /roll /coin /8ball /choose /flip
+const rnd = n => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do { crypto.getRandomValues(a); } while (a[0] >= lim); return a[0] % n; };
+const EIGHT = ['It is certain.', 'Without a doubt.', 'Yes, definitely.', 'You may rely on it.', 'As I see it, yes.', 'Most likely.', 'Outlook good.', 'Signs point to yes.',
+  'Reply hazy, try again.', 'Ask again later.', 'Better not tell you now.', 'Cannot predict now.', 'Concentrate and ask again.', 'Don’t count on it.', 'My reply is no.',
+  'My sources say no.', 'Outlook not so good.', 'Very doubtful.'];
+const FLIPMAP = {a:'ɐ',b:'q',c:'ɔ',d:'p',e:'ǝ',f:'ɟ',g:'ƃ',h:'ɥ',i:'ᴉ',j:'ɾ',k:'ʞ',m:'ɯ',n:'u',p:'d',q:'b',r:'ɹ',t:'ʇ',u:'n',v:'ʌ',w:'ʍ',y:'ʎ','1':'Ɩ','2':'ᄅ','3':'Ɛ','4':'ㄣ','5':'ϛ','6':'9','7':'ㄥ','9':'6','.':'˙',',':"'",'?':'¿','!':'¡',"'":',','(':')',')':'(','[':']',']':'[','<':'>','>':'<','&':'⅋','_':'‾'};
+const flipText = t => [...t.toLowerCase()].reverse().map(c => FLIPMAP[c] || c).join('');
+const TOYS = [['roll','🎲 /roll  (or /roll 20, /roll 2d6)'], ['coin','🪙 /coin'], ['8ball','🎱 /8ball will I win?'], ['choose','🤔 /choose pizza, burgers, tacos'], ['flip','🙃 /flip  (or /flip some text)']];
+function toyMessage(raw){
+  const m = raw.match(/^\/(roll|coin|8ball|choose|flip)\b[ \t]*([\s\S]*)$/i); if (!m) return null;
+  const k = m[1].toLowerCase(), a = m[2].trim(), who = nm(me);
+  if (k === 'coin') return {kind:k, text:'🪙 ' + who + ' flipped a coin: ' + (rnd(2) ? 'HEADS' : 'TAILS')};
+  if (k === 'roll') {
+    let n = 1, sides = 6;
+    if (a) { const d = a.match(/^(\d{1,2})?d(\d{1,4})$/i) || a.match(/^()(\d{1,4})$/); if (!d) return {err:'Use /roll, /roll 20 or /roll 2d6'}; n = +(d[1] || 1); sides = +d[2]; }
+    if (n < 1 || n > 20 || sides < 2 || sides > 1000) return {err:'Dice: 1–20 dice with 2–1000 sides'};
+    const rolls = Array.from({length:n}, () => 1 + rnd(sides)), sum = rolls.reduce((x, y) => x + y, 0);
+    return {kind:k, text:'🎲 ' + who + ' rolled ' + n + 'd' + sides + ': ' + sum + (n > 1 ? '   [' + rolls.join(', ') + ']' : '')};
+  }
+  if (k === '8ball') { if (!a) return {err:'Ask a question: /8ball will I win?'}; return {kind:k, text:'🎱 ' + a.slice(0, 120) + '  →  ' + EIGHT[rnd(EIGHT.length)]}; }
+  if (k === 'choose') {
+    const o = a.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+    if (o.length < 2) return {err:'Give at least two options: /choose pizza, burgers, tacos'};
+    return {kind:k, text:'🤔 ' + who + ' asked me to choose between ' + o.join(' / ') + '  →  ' + o[rnd(o.length)]};
+  }
+  return {kind:k, text: a ? '🙃 ' + flipText(a.slice(0, 200)) : '(╯°□°)╯︵ ┻━┻'};
+}
+function showToys(){
+  const b = openModal('Slash toys', 'toys');
+  b.append(h('p', {class:'hint', text:'Type these in the message box. Tap one to start it.'}));
+  TOYS.forEach(([n, l]) => b.append(h('button', {class:'opt', text:l, onclick: () => { closeModal(); $('msgIn').value = '/' + n + ' '; $('msgIn').focus(); }})));
+}
+// disappearing messages (private chats): chatset/{dmId}.ttl = seconds, new messages get an "exp" time
+const TTLS = [[0, 'Off'], [30, '30 seconds'], [300, '5 minutes'], [3600, '1 hour'], [86400, '1 day']];
+const ttlLabel = n => (TTLS.find(x => x[0] === n) || TTLS[0])[1];
+function updateTtlBtn(){
+  const dm = chat.kind === 'dm' && chat.id.split('__').includes(me), b = $('ttlBtn'), n = settings.ttl | 0;
+  b.style.display = dm ? 'flex' : 'none'; b.textContent = '⏱ ' + (n ? ttlLabel(n) : 'Off'); b.classList.toggle('on', n > 0);
+}
+let expSeen = 0, sweeping = false;
+function sweepExpired(){
+  if (chat.kind !== 'dm' || !chat.id.split('__').includes(me)) return;
+  const now = Date.now(), gone = lastDocs.filter(d => { const e = d.data().exp; return e && tms(e) <= now; });
+  if (gone.length !== expSeen) { expSeen = gone.length; render(); }
+  const dead = gone.filter(d => tms(d.data().exp) <= now - 1500);
+  if (dead.length && !sweeping) { sweeping = true; Promise.all(dead.slice(0, 20).map(d => deleteDoc(d.ref).catch(() => {}))).finally(() => { sweeping = false; }); }
+}
+
 
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
 
@@ -379,11 +557,12 @@ onAuthStateChanged(auth, async user => {
   unsubs.forEach(f => f()); unsubs = []; if (unsubChat) unsubChat();
   dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic(); resetYt();
   if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) { unsubSet(); unsubSet = null; } if (unsubTyping) { unsubTyping(); unsubTyping = null; }
-  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {};
+  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
   me = user.email.split('@')[0].toLowerCase();
   isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
-  try { const bd = await getDoc(doc(db,'bans',me)); if (bd.exists() && !isAdmin) { $('err').textContent = '🚫 This account is banned' + (bd.data().reason ? ': ' + bd.data().reason : '.'); me = ''; signOut(auth); return; } } catch {}
+  try { const bd = await getDoc(doc(db,'bans',me)), bx = bd.exists() ? bd.data() : null;
+    if (bx && !isAdmin && (!bx.until || bx.until > Date.now())) { $('err').textContent = '🚫 This account is banned' + (bx.until ? ' until ' + new Date(bx.until).toLocaleString() : '') + (bx.reason ? ': ' + bx.reason : '.'); me = ''; signOut(auth); return; } } catch {}
   $('login').style.display = 'none'; $('app').style.display = 'flex'; $('p').value = '';
   adminOn = isAdmin && localStorage.getItem('adminOn') !== '0'; applyAdminUI();
   await setDoc(doc(db,'users',me), {name:nm(me), email:user.email}, {merge:true}).catch(() => {});
@@ -394,13 +573,14 @@ onAuthStateChanged(auth, async user => {
   }, () => {}));
   unsubs.push(onSnapshot(collection(db,'users'), s => {
     profiles = s.docs.map(d => d.id); userDocs = {}; s.docs.forEach(d => { userDocs[d.id] = d.data(); });
-    const mine = userDocs[me]; if (mine) syncPrefs(mine);
+    const mine = userDocs[me]; if (mine) { syncPrefs(mine); xpTick(); }
     drawMembers(); render();
     if (modalKind === 'settings' && (settingsTab === 'users' || settingsTab === 'profile')) drawSettings();
   }));
   // VIP roles (read by everybody so the gold name shows for all)
   unsubs.push(onSnapshot(collection(db,'roles'), s => {
     rolesMap = {}; s.docs.forEach(d => { rolesMap[d.id] = d.data(); });
+    if (viewAs) { viewSaved = {role: rolesMap[me]}; applySimRole(); }
     applyAdminUI(); drawMembers(); render(); applyChatState();
     if (!can('monitor') && chat.kind === 'dm' && !chat.id.split('__').includes(me)) openChat('group', '', 'Group chat');
     if (modalKind === 'settings') drawSettings();
@@ -411,15 +591,23 @@ onAuthStateChanged(auth, async user => {
     if (modalKind === 'settings' && settingsTab === 'users') drawSettings();
   }, () => {}));
   unsubs.push(onSnapshot(doc(db,'bans',me), s => {
-    if (!s.exists() || isAdmin) return;
-    const r = (s.data() || {}).reason; toast('You have been banned');
-    logout().then(() => { $('err').textContent = '🚫 This account is banned' + (r ? ': ' + r : '.'); });
+    const bx = s.exists() ? s.data() : null; if (!bx || isAdmin || (bx.until && bx.until <= Date.now())) return;
+    toast('You have been banned');
+    logout().then(() => { $('err').textContent = '🚫 This account is banned' + (bx.until ? ' until ' + new Date(bx.until).toLocaleString() : '') + (bx.reason ? ': ' + bx.reason : '.'); });
   }, () => {}));
+  // force update: when the admin presses "Force update", every open page reloads once
+  unsubs.push(onSnapshot(doc(db,'control','version'), s => {
+    const d = s.data(); if (!d || !d.v) return; const cur = +localStorage.getItem('appV') || 0;
+    if (d.v <= cur) return; localStorage.setItem('appV', d.v);
+    if (!cur) return;                                   // first time on this device: nothing to reload
+    toast('🔄 New version: reloading…'); setTimeout(() => location.replace(location.pathname + '?u=' + d.v), 1200);
+  }, () => {}));
+  if (isAdmin) unsubs.push(onSnapshot(doc(db,'control','automod'), s => { autoOn = !s.exists() || s.data().on !== false; drawAutoBtn(); }, () => {}));
   unsubs.push(onSnapshot(collection(db,'stars',me,'items'), s => { starred = new Map(s.docs.map(x => [x.id, x.data()])); render(); if (modalKind === 'stars') renderStars(); }, () => {}));
   let first = true;   // remote log-out: reacts only to changes made after we logged in
   unsubs.push(onSnapshot(doc(db,'control','logout'), s => {
     if (first) { first = false; return; }
-    const d = s.data(); if (!d || isAdmin) return;
+    const d = s.data(); if (!d || isAdmin || realAdmin()) return;
     if (d.target === 'all' || d.target === me) { toast('You were logged out by admin'); logout(); }
   }));
   unsubs.push(startMusicWatch()); unsubs.push(startYtWatch());
@@ -454,7 +642,7 @@ function drawMembers(){
     if (uname) l.append(avEl(uname, 28));
     const vip = uname && isVip(uname);
     l.append(h('span', {class: vip ? 'vipname' : '', text:label}));
-    if (vip) l.append(h('span', {class:'vipbadge', text:'VIP', style:'margin-left:6px;margin-right:0'}));
+    if (uname) nameChips(uname).forEach(c => { c.style.marginLeft = '6px'; c.style.marginRight = '0'; l.append(c); });
     const s = document.createElement('small'); s.textContent = sub; s.style.marginLeft = '6px'; l.append(s);
     if (count) { const bg = document.createElement('span'); bg.className = 'badge'; bg.textContent = count > 99 ? '99+' : count; l.append(bg); }
     el.append(l);
@@ -493,12 +681,12 @@ function alertUser(title, body, kind, id){
 async function pingWorker(c, text){
   if (!WORKER_URL) return;
   try { const idToken = await auth.currentUser.getIdToken();
-    fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, kind:c.kind, chat:c.id, text, name:nm(me)})}); } catch {}
+    fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, kind:c.kind, chat:c.id, text, name:nm(me)})}).catch(() => {}); } catch {}
 }
 
 /* ---------- chat ---------- */
 const colRef = () => chat.kind==='group' ? collection(db,'group') : collection(db,'dms',chat.id,'messages');
-const canSendIn = (k, id) => k === 'group' || id.split('__').includes(me);
+const canSendIn = (k, id) => !viewAs && (k === 'group' || id.split('__').includes(me));
 const readId = () => chat.kind === 'group' ? 'group' : chat.id;
 const tms = v => v && v.toMillis ? v.toMillis() : 0;
 const ago = t => { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago';
@@ -690,9 +878,9 @@ function loadPrefs(){
   if (!THEMES[prefs.theme]) prefs.theme = 'neon';
 }
 // final look = page theme, optionally recoloured by the accent palette, then by the customiser
-function computeTheme(){
-  let t = {...(THEMES[prefs.theme] || THEMES.neon)}; const c = prefs.custom || {};
-  if (ACCENTS[prefs.accent]) t.a = ACCENTS[prefs.accent].a;
+function computeTheme(p = prefs){
+  let t = {...(THEMES[p.theme] || THEMES.neon)}; const c = p.custom || {};
+  if (ACCENTS[p.accent]) t.a = ACCENTS[p.accent].a;
   if (Array.isArray(c.a) && c.a.length === 4 && c.a.every(okHex)) t.a = c.a;
   if (okHex(c.b1) && okHex(c.b2)) {
     const light = lumOf(mixHex(c.b1, c.b2, .5)) > .55, op = typeof c.po === 'number' ? c.po : (light ? .88 : .9);
@@ -817,6 +1005,7 @@ const POWERS = [
   ['monitor','🕵 Monitor other people’s private chats', 0, 'privacy-sensitive']
 ];
 function showSettings(tab){
+  previewKey = null;
   settingsTab = tab || settingsTab || 'profile'; if (settingsTab === 'users' && !adm()) settingsTab = 'profile';
   openModal('Settings', 'settings'); drawSettings();
 }
@@ -830,39 +1019,90 @@ function drawSettings(){
   if (settingsTab === 'profile') drawProfile(body); else if (settingsTab === 'look') drawLook(body); else if (settingsTab === 'alerts') renderAlerts(body); else drawUsers(body);
 }
 $('setBtn').onclick = () => showSettings('profile');
-$('themeBtn').onclick = () => showSettings('look');
 
 function drawProfile(b){
   const d = userDocs[me] || {}, forced = !!d.forceAvatar, vip = isVip(me);
+  const xp = xpOf(me), lv = levelOf(xp), lb = lvBadge(lv), curAt = xpFor(lv), nextAt = xpFor(lv + 1);
   b.append(h('div', {class:'big-av'}, avEl(me, 72), h('div', {},
-    h('div', {style:'font-weight:900;font-size:18px', class: vip ? 'vipname' : '', text:nm(me)}), vip ? h('span', {class:'vipbadge', text:'VIP', style:'margin-left:0'}) : '', h('div', {class:'hint', text:'@' + me}))));
+    h('div', {style:'font-weight:900;font-size:18px', class: vip ? 'vipname' : '', text:nm(me)}), h('div', {style:'margin:4px 0'}, ...nameChips(me)), h('div', {class:'hint', text:'@' + me}))));
+  b.append(h('div', {class:'sec'}, h('h4', {text:'Level ' + lv + ' · ' + lb[1] + ' ' + lb[2]}),
+    h('div', {class:'xpbar'}, h('i', {style:'width:' + Math.min(100, Math.round((xp - curAt) / (nextAt - curAt) * 100)) + '%'})),
+    h('div', {class:'hint', text: xp + ' XP · ' + (nextAt - xp) + ' XP to level ' + (lv + 1) + '.  You earn XP by chatting (+3 per message, one counted every 4 seconds) and +20 on your first visit each day.'}),
+    h('div', {class:'bdg'}, LEVEL_BADGES.map(([l, e, n]) => h('span', {class: lv >= l ? 'got' : 'no', text:e + ' ' + n + ' · Lv ' + l, title: lv >= l ? 'Unlocked' : 'Reach level ' + l})))));
+  if (vip || isAdmin) {
+    const cur = d.badge;
+    b.append(h('div', {class:'sec'}, h('h4', {text:'👑 Your ' + (isAdmin ? 'admin' : 'VIP') + ' badge'}),
+      h('div', {class:'chips'}, VIP_BADGES.map(([id, e, n]) => h('button', {class:'chip' + (cur === id ? ' on' : ''), text:e + ' ' + n,
+        onclick: async () => { try { await setDoc(doc(db,'users',me), {badge:id}, {merge:true}); toast('Badge set: ' + n); } catch (er) { toast('Could not set badge: ' + er.code); } }}))),
+      h('p', {class:'hint', text:'Shown next to your name in the chat and in the member list.'})));
+  }
   b.append(h('div', {class:'sec'}, h('h4', {text:'Your icon'}),
     forced ? h('p', {class:'hint', text:'🔒 Your icon was set by the admin and is locked. Ask the admin to reset it if you want to change it.'})
            : h('button', {text:'🖼 Change icon', onclick: () => avatarEditor(me, false)}),
     h('p', {class:'hint', text:'Your username and display name are set by the admin and always stay the same.'})));
   if (isAdmin) b.append(h('div', {class:'sec'}, h('h4', {text:'Role'}), h('p', {class:'hint', text:'You are the admin: all powers, including Ban, Kick and Clear logs.'})));
   else if (vip) b.append(h('div', {class:'sec'}, h('h4', {text:'👑 You are VIP'}),
-    h('p', {class:'hint', text:'You have the gold name, the gold avatar ring, VIP effects, VIP message styles and VIP themes. Admin powers given to you:'}),
+    h('p', {class:'hint', text:'You have the gold name, gold avatar ring, VIP effects, styles, reactions, stickers and themes. Admin powers given to you:'}),
     ...((rolesMap[me].perms || []).map(k => { const p = POWERS.find(x => x[0] === k); return p ? h('div', {class:'hint', text:'• ' + p[1]}) : ''; })),
     (rolesMap[me].perms || []).length ? '' : h('div', {class:'hint', text:'(none yet)'})));
+  const top = Object.keys(userDocs).filter(u => xpOf(u) > 0).sort((a, c) => xpOf(c) - xpOf(a)).slice(0, 5);
+  if (top.length) b.append(h('div', {class:'sec'}, h('h4', {text:'🏆 Top chatters'}), ...top.map((u, i) => h('div', {class:'lbrow'},
+    h('span', {text:['🥇', '🥈', '🥉', '4.', '5.'][i]}), avEl(u, 22), h('b', {class: isVip(u) ? 'vipname' : '', text:nm(u)}), h('span', {class:'xp', text:'Lv ' + levelOf(xpOf(u)) + ' · ' + xpOf(u) + ' XP'})))));
 }
 
 function renderAlerts(b){
-  const cur = notifMode();
-  [['none','🔕 None (off)'], ['sound','🔊 Sound'], ['vibrate','📳 Vibration'], ['both','🔊 + 📳 Both']].forEach(([v, l]) =>
-    b.append(h('button', {class:'opt' + (cur === v ? ' on' : ''), text:l, onclick: () => { localStorage.setItem('notifMode', v); drawSettings(); ding(true); }})));
-  b.append(h('p', {class:'hint', text:'Off by default. Plays when a new message arrives while the page is open. Vibration works on Android phones only. Saved on this device.'}));
+  const cur = notifMode(), sec = (t, ...k) => b.append(h('div', {class:'sec'}, h('h4', {text:t}), ...k));
+  sec('When a message arrives', h('div', {class:'chips'}, [['none','🔕 Nothing'], ['sound','🔊 Sound'], ['vibrate','📳 Vibrate'], ['both','🔊 + 📳 Both']].map(([v, l]) =>
+    h('button', {class:'chip' + (cur === v ? ' on' : ''), text:l, onclick: () => { localStorage.setItem('notifMode', v); drawSettings(); if (v !== 'none') ding(true); }}))),
+    h('p', {class:'hint', text:'Plays while the page is open. Vibration works on Android phones. Off by default.'}));
+  const soundRow = (slot, table, label) => {
+    const key = slot === 'msg' ? 'msgSound' : 'ringSound', cur2 = sndSel(slot), custom = localStorage.getItem('sndCustom_' + slot);
+    const sel = h('select'); Object.entries(table).forEach(([id, x]) => sel.append(h('option', {value:id, text:x.n})));
+    if (custom) sel.append(h('option', {value:'custom', text:'⭐ My own file'})); sel.value = (cur2 === 'custom' && !custom) ? Object.keys(table)[0] : cur2;
+    const play = () => { if (slot === 'msg') playMsgSound(); else { ring('in'); setTimeout(stopRing, 3200); } };
+    sel.onchange = () => { localStorage.setItem(key, sel.value); play(); };
+    const fi = h('input', {type:'file', accept:'audio/*', style:'display:none'});
+    fi.onchange = () => { const f = fi.files[0]; if (!f) return; if (f.size > 350 * 1024) return toast('Too big: use a clip under 350 KB (about 20 seconds)');
+      const r = new FileReader(); r.onload = () => { try { localStorage.setItem('sndCustom_' + slot, r.result); localStorage.setItem(key, 'custom'); drawSettings(); toast('Your sound is saved on this device'); play(); } catch { toast('Browser storage is full: use a shorter clip'); } }; r.readAsDataURL(f); };
+    sec(label, h('div', {class:'srow'}, sel, h('button', {class:'btn-back', text:'▶ Play', onclick:play}), fi, h('button', {text:'⬆ Use my own file', onclick: () => fi.click()}),
+      custom ? h('button', {class:'btn-clear', text:'Remove mine', onclick: () => { localStorage.removeItem('sndCustom_' + slot); if (localStorage.getItem(key) === 'custom') localStorage.removeItem(key); drawSettings(); }}) : ''));
+  };
+  soundRow('msg', MSG_SOUNDS, 'Message sound');
+  soundRow('ring', RING_SOUNDS, 'Call ringtone');
+  b.append(h('p', {class:'hint', text:'Sounds are saved on this device only. Your own file can be mp3, wav, ogg or m4a up to about 350 KB. Browsers need one tap on the page before they allow sound.'}));
 }
 
+let previewKey = null;
+// a small mock chat painted with a theme's own colours (it does not touch the real page)
+function themePreview(pk){
+  const t = computeTheme({...prefs, theme:pk}), a = t.a, bg = t.bg, ov = t.ov, line = 'rgba(' + ov + ',.18)', bub = 'rgba(' + ov + ',.07)';
+  return h('div', {class:'tprev', style:'background:linear-gradient(135deg,' + bg[0] + ',' + bg[1] + ' 35%,' + bg[2] + ' 70%,' + bg[3] + ');color:' + t.text},
+    h('div', {class:'ph', style:'background:' + t.head + ';border-bottom:1px solid ' + line},
+      h('span', {style:'background:linear-gradient(90deg,' + a[0] + ',' + a[2] + ');-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent', text:'NEON // CHAT'}),
+      h('span', {style:'border:1px solid ' + a[2] + ';color:' + a[2] + ';border-radius:8px;padding:2px 8px;font-size:10px', text:'⚙ Settings'})),
+    h('div', {class:'pb'},
+      h('div', {class:'pm', style:'background:' + t.panel + ';border:1px solid ' + line},
+        h('b', {style:'color:' + t.muted, text:'Members'}), h('span', {style:'border:1px solid ' + a[3] + ';border-radius:8px;padding:3px 6px', text:'# Group chat'}),
+        h('span', {style:'padding:3px 6px;color:' + t.sub, text:'● alex'}), h('span', {style:'padding:3px 6px;color:' + t.sub, text:'● sam'})),
+      h('div', {class:'pc', style:'background:' + t.panel + ';border:1px solid ' + line},
+        h('div', {class:'bub', style:'background:' + bub + ';border:1px solid ' + line}, h('b', {style:'color:' + a[2], text:'alex  '}), 'Hey! This is how it looks 👋'),
+        h('div', {class:'bub', style:'align-self:flex-end;background:' + bub + ';border:1px solid ' + a[3], text:'Looks great ✨'}),
+        h('div', {class:'bub', style:'background:' + bub + ';border:1px solid rgba(255,215,0,.5)'}, h('b', {style:'color:#ffd700', text:'sam 👑  '}), 'A VIP message'),
+        h('div', {class:'pin'}, h('i', {style:'border:1px solid ' + line, text:'Message…'}), h('b', {style:'background:' + a[3] + ';color:' + (lumOf(a[3]) > .5 ? '#000' : '#fff'), text:'Send'})))));
+}
 function drawLook(b){
   const sec = (t, ...k) => b.append(h('div', {class:'sec'}, h('h4', {text:t}), ...k));
-  // 1) page theme
+  // 1) page theme: tap a theme to PREVIEW it, then press Apply
+  const pk = previewKey && THEMES[previewKey] ? previewKey : prefs.theme, tpk = THEMES[pk], pending = pk !== prefs.theme, lockPk = tpk.vip && !vipOK();
   const g = h('div', {class:'themes'});
   Object.entries(THEMES).forEach(([k, t]) => { const light = t.ov === '0,0,0', lock = t.vip && !vipOK();
-    g.append(h('button', {class:'sw' + (prefs.theme === k ? ' on' : ''), text:(t.vip ? '👑 ' : '') + t.n + (lock ? ' 🔒' : ''),
+    g.append(h('button', {class:'sw' + (pk === k ? ' on' : ''), text:(t.vip ? '👑 ' : '') + t.n + (lock ? ' 🔒' : ''),
       style:'background:linear-gradient(135deg,' + t.bg[1] + ' 0%,' + t.bg[3] + ' 50%,' + t.a[0] + ' 78%,' + t.a[2] + ' 100%);color:' + (light ? '#14162a;text-shadow:none' : '#fff') + (lock ? ';opacity:.55' : ''),
-      onclick: () => { if (lock) return toast('👑 VIP-only theme'); savePrefs({theme:k}); drawSettings(); }})); });
-  sec('Page theme · background, panels, text', g, h('p', {class:'hint', text:'Changes the whole page. Saved to your account.'}));
+      onclick: () => { previewKey = k; drawSettings(); }})); });
+  sec('Page theme · tap to preview', themePreview(pk),
+    h('div', {class:'prevbar'}, h('span', {class:'hint', text: pending ? 'Previewing “' + tpk.n + '”' + (lockPk ? '  (👑 VIP-only)' : '') : 'Your current theme: ' + tpk.n}),
+      pending ? h('button', {text:'✔ Apply', onclick: () => { if (lockPk) return toast('👑 VIP-only theme'); previewKey = null; savePrefs({theme:pk}); drawSettings(); }}) : '',
+      pending ? h('button', {class:'btn-clear', text:'Cancel', onclick: () => { previewKey = null; drawSettings(); }}) : ''), g);
   // 2) icon theme
   const ac = h('div', {class:'swg'});
   ac.append(h('button', {class:'sws' + (!prefs.accent ? ' on' : ''), text:'Auto', style:'background:var(--solid);color:var(--text);text-shadow:none', onclick: () => { savePrefs({accent:''}); drawSettings(); }}));
@@ -898,11 +1138,11 @@ function drawUsers(b){
   const users = [...new Set([...Object.keys(NAMES), ...profiles])].sort();
   b.append(h('p', {class:'hint', text:'Every action here is written to the Logs panel. Only the admin account can Ban, Kick, make VIPs and force icons.'}));
   users.forEach(u => {
-    const d = userDocs[u] || {}, vip = isVip(u), banned = !!bansMap[u], self = u === me, p = presence[u], is = u === 'admin';
+    const d = userDocs[u] || {}, vip = isVip(u), banned = banActive(u), self = u === me, p = presence[u], is = u === 'admin';
     const stat = isOnline(u) ? '🟢 online' : (p && p.t ? 'last seen ' + ago(p.t) : 'never seen');
     const detail = h('div', {class:'hint', text:'@' + u + ' · ' + stat});
-    const top = h('div', {}, h('b', {class:vip ? 'vipname' : '', text:nm(u)}), vip ? h('span', {class:'vipbadge', text:'VIP', style:'margin-left:6px;margin-right:0'}) : '',
-      is ? h('span', {class:'tag gold', text:'admin'}) : '', banned ? h('span', {class:'tag red', text:'banned'}) : '', d.forceAvatar ? h('span', {class:'tag', text:'🔒 icon locked'}) : '');
+    const top = h('div', {}, h('b', {class:vip ? 'vipname' : '', text:nm(u)}), ' ', ...nameChips(u),
+      is ? h('span', {class:'tag gold', text:'admin'}) : '', banned ? h('span', {class:'tag red', text:'banned' + (bansMap[u].until ? ' until ' + new Date(bansMap[u].until).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '')}) : '', d.forceAvatar ? h('span', {class:'tag', text:'🔒 icon locked'}) : '');
     const btns = h('div', {class:'btns'});
     const bt = (t, fn, cls) => btns.append(h('button', {class:cls || 'btn-back', text:t, onclick:fn}));
     bt('🖼 Set icon (force)', () => avatarEditor(u, true));
@@ -910,7 +1150,7 @@ function drawUsers(b){
     if (!is) {
       bt(vip ? '✏ VIP powers' : '👑 Make VIP', () => vipDialog(u));
       if (vip) bt('✖ Remove VIP', () => removeVip(u), 'btn-clear');
-      if (!self) { bt('⏏ Kick', () => kickOne(u), 'btn-clear'); bt(banned ? '✅ Unban' : '🚫 Ban', () => banned ? unbanUser(u) : banUser(u), banned ? 'btn-back' : 'btn-clear'); }
+      if (!self) { bt('⏏ Kick', () => kickOne(u), 'btn-clear'); bt(banned ? '✅ Unban' : '🚫 Ban', () => banned ? unbanUser(u) : banDialog(u), banned ? 'btn-back' : 'btn-clear'); }
     }
     bt('ℹ Details', () => userDetails(u, detail));
     b.append(h('div', {class:'urow'}, avEl(u, 44), h('div', {class:'info'}, top, detail, btns)));
@@ -943,19 +1183,31 @@ async function removeVip(u){
   if (!confirm('Remove VIP from ' + nm(u) + '?')) return;
   try { await deleteDoc(doc(db,'roles',u)); logAudit('vip-remove', nm(u)); toast(nm(u) + ' is no longer VIP'); } catch (e) { toast('Failed: ' + e.code); }
 }
-async function banUser(u){
+const banActive = u => { const x = bansMap[u]; return !!x && (!x.until || x.until > Date.now()); };
+function banDialog(u){
   if (!isAdmin || u === 'admin' || u === me) return;
-  const reason = prompt('Ban ' + nm(u) + '?\nOptional reason (they will see it):', ''); if (reason === null) return;
-  const why = reason.trim().slice(0, 120);
+  const b = openModal('Ban · ' + nm(u), 'bandlg');
+  const reason = h('input', {placeholder:'Reason (they will see it)…', maxlength:'120'}), dur = h('select');
+  [[0, 'Permanent'], [10, '10 minutes (timeout)'], [60, '1 hour'], [1440, '1 day'], [10080, '7 days']].forEach(([v, l]) => dur.append(h('option', {value:String(v), text:l})));
+  b.append(h('p', {class:'hint', text:'A temporary ban ends by itself. While banned, ' + nm(u) + ' is logged out and cannot read or send anything.'}),
+    h('div', {class:'sec'}, h('h4', {text:'How long?'}), dur), h('div', {class:'sec'}, h('h4', {text:'Reason'}), reason),
+    h('div', {class:'row'}, h('button', {class:'btn-clear', text:'🚫 Ban ' + nm(u), onclick: () => banUser(u, +dur.value, reason.value)}), h('button', {class:'btn-back', text:'Back', onclick: () => showSettings('users')})));
+}
+async function banUser(u, mins, reason){
+  if (!isAdmin || u === 'admin' || u === me) return;
+  const why = String(reason || '').trim().slice(0, 120), until = mins ? Date.now() + mins * 60000 : 0;
+  const len = !mins ? 'permanent' : mins >= 1440 ? (mins / 1440) + ' day(s)' : mins >= 60 ? (mins / 60) + ' hour(s)' : mins + ' min';
   try {
-    await setDoc(doc(db,'bans',u), {by:me, at:Date.now(), reason:why});
+    await setDoc(doc(db,'bans',u), {by:me, at:Date.now(), reason:why, until});
     await setDoc(doc(db,'control','logout'), {target:u, at:Date.now()});
-    logAudit('ban', nm(u) + (why ? ': ' + why : '')); toast(nm(u) + ' is banned'); workerAdmin('ban', u);
+    logAudit(mins ? 'tempban' : 'ban', nm(u) + ' (' + len + ')' + (why ? ': ' + why : '')); toast(nm(u) + ' is banned (' + len + ')');
+    if (!mins) workerAdmin('ban', u);                 // only a permanent ban also disables the Firebase login
+    showSettings('users');
   } catch (e) { toast('Ban failed: ' + e.code); }
 }
 async function unbanUser(u){
-  if (!isAdmin) return;
-  try { await deleteDoc(doc(db,'bans',u)); logAudit('unban', nm(u)); toast(nm(u) + ' is unbanned'); workerAdmin('unban', u); } catch (e) { toast('Unban failed: ' + e.code); }
+  if (!isAdmin) return; const perm = !(bansMap[u] && bansMap[u].until);
+  try { await deleteDoc(doc(db,'bans',u)); logAudit('unban', nm(u)); toast(nm(u) + ' is unbanned'); if (perm) workerAdmin('unban', u); } catch (e) { toast('Unban failed: ' + e.code); }
 }
 // optional hard ban: the Worker also disables / re-enables the Firebase login (needs the updated worker.js)
 async function workerAdmin(action, target){
@@ -966,19 +1218,48 @@ async function workerAdmin(action, target){
   } catch { toast('The ' + action + ' is active, but the Worker could not be reached'); }
 }
 
-/* alert sound / vibration (default: off, saved on this device) */
+/* alert sound / vibration (default: off). Sounds are chosen per device: 8 message sounds, 6 ringtones, or your own audio file */
 const notifMode = () => localStorage.getItem('notifMode') || 'none';
 addEventListener('pointerdown', () => { try { dingCtx = dingCtx || new (window.AudioContext || window.webkitAudioContext)(); dingCtx.resume(); } catch {} });
+// a note = [frequency Hz, start s, length s, wave, loudness, optional slide-to Hz]
+const MSG_SOUNDS = {
+  ding:  {n:'Ding',        p:[[660,0,.28],[880,.13,.28]]},
+  pop:   {n:'Pop',         p:[[420,0,.09,'triangle',.25],[640,.04,.1,'triangle',.25]]},
+  chime: {n:'Chime',       p:[[784,0,.5],[988,.12,.5],[1319,.24,.7]]},
+  bell:  {n:'Bell',        p:[[1200,0,.8,'sine',.16],[2400,0,.5,'sine',.06],[1800,0,.6,'sine',.05]]},
+  bubble:{n:'Bubble',      p:[[300,0,.14,'sine',.25,900]]},
+  drop:  {n:'Water drop',  p:[[1000,0,.16,'sine',.22,280]]},
+  retro: {n:'Retro game',  p:[[523,0,.08,'square',.08],[659,.08,.08,'square',.08],[784,.16,.12,'square',.08]]},
+  harp:  {n:'Harp',        p:[[523,0,.4,'triangle',.18],[659,.07,.4,'triangle',.18],[784,.14,.4,'triangle',.18],[1047,.21,.5,'triangle',.18]]}
+};
+const RING_SOUNDS = {
+  classic: {n:'Classic',   loop:1600, p:[[880,0,.7,'sine',.25]]},
+  digital: {n:'Digital',   loop:1800, p:[[1000,0,.12,'square',.1],[1000,.2,.12,'square',.1],[1000,.4,.12,'square',.1]]},
+  melody:  {n:'Melody',    loop:2400, p:[[523,0,.25,'sine',.2],[659,.25,.25,'sine',.2],[784,.5,.25,'sine',.2],[1047,.75,.5,'sine',.2]]},
+  marimba: {n:'Marimba',   loop:2000, p:[[392,0,.3,'triangle',.25],[523,.15,.3,'triangle',.25],[659,.3,.3,'triangle',.25],[523,.45,.3,'triangle',.25]]},
+  pulse:   {n:'Pulse',     loop:1500, p:[[440,0,.25,'sawtooth',.08],[660,.3,.25,'sawtooth',.08]]},
+  oldphone:{n:'Old phone', loop:2800, p:Array.from({length:10}, (_, i) => [i % 2 ? 620 : 480, i * .06, .06, 'square', .08])}
+};
+function playPattern(ctx, p){
+  const t = ctx.currentTime;
+  p.forEach(([f, dl, dur, type = 'sine', g = .2, f1]) => { const o = ctx.createOscillator(), gn = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + dl);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dl + dur);
+    o.connect(gn); gn.connect(ctx.destination); gn.gain.setValueAtTime(.0001, t + dl); gn.gain.exponentialRampToValueAtTime(g, t + dl + .02); gn.gain.exponentialRampToValueAtTime(.0001, t + dl + dur);
+    o.start(t + dl); o.stop(t + dl + dur + .05); });
+}
+const sndSel = k => localStorage.getItem(k === 'msg' ? 'msgSound' : 'ringSound') || (k === 'msg' ? 'ding' : 'classic');
+function playMsgSound(){
+  const id = sndSel('msg'), cd = localStorage.getItem('sndCustom_msg');
+  if (id === 'custom' && cd) { try { const a = new Audio(cd); a.volume = .8; a.play().catch(() => {}); } catch {} return; }
+  if (dingCtx) { try { playPattern(dingCtx, (MSG_SOUNDS[id] || MSG_SOUNDS.ding).p); } catch {} }
+}
 function ding(force){
   if (!force && Date.now() - lastDing < 1200) return; lastDing = Date.now();
   const m = notifMode();
-  if ((m === 'sound' || m === 'both') && dingCtx) { try { const t = dingCtx.currentTime;
-    [[660, 0], [880, .13]].forEach(([f, dl]) => { const o = dingCtx.createOscillator(), g = dingCtx.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(dingCtx.destination);
-      g.gain.setValueAtTime(.0001, t + dl); g.gain.exponentialRampToValueAtTime(.2, t + dl + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dl + .28); o.start(t + dl); o.stop(t + dl + .32); }); } catch {} }
+  if (m === 'sound' || m === 'both') playMsgSound();
   if ((m === 'vibrate' || m === 'both') && navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch {} }
 }
 function showSound(){ showSettings('alerts'); }
-$('soundBtn').onclick = showSound;
 
 /* message effects: /confetti hello. Admin-only effects need Admin ON (the rules enforce this too) */
 const FX_PUB = ['confetti','fire','matrix','hearts','snow','fireworks','rain','balloons','sparkles','bubbles','petals','disco','galaxy','rainbow','bokeh','lasers','partypop','ripple','shootingstars','laugh'];
@@ -1281,7 +1562,8 @@ function updateSuggest(){
   const fm = before.match(/^(?:\/\w+\s+)?\/(\w*)$/);
   if (fm) { const q = fm[1].toLowerCase();
     const items = [...FX_ALL.map(n => ['fx', n]), ...ST_ALL.map(n => ['st', n])].filter(([, n]) => n.startsWith(q) && tierOK(tierOf(n)));
-    return showSuggest(items.slice(0, 14).map(([k, n]) => ({label:(k === 'fx' ? '✨' : '🎨') + ' /' + n + (tierOf(n) === 'vip' ? ' 👑' : tierOf(n) === 'adm' ? ' 🛡' : ''), from:pos - q.length - 1, ins:'/' + n + ' '}))); }
+    const toys = /^\//.test(before) && !/^\/\w+\s+\//.test(before) ? TOYS.filter(([n]) => n.startsWith(q)).map(([n, l]) => ({label:l, from:pos - q.length - 1, ins:'/' + n + ' '})) : [];
+    return showSuggest([...toys, ...items.slice(0, 14).map(([k, n]) => ({label:(k === 'fx' ? '✨' : '🎨') + ' /' + n + (tierOf(n) === 'vip' ? ' 👑' : tierOf(n) === 'adm' ? ' 🛡' : ''), from:pos - q.length - 1, ins:'/' + n + ' '}))]); }
   const mm = chat.kind === 'group' && before.match(/(?:^|\s)@(\w*)$/);
   if (mm) { const q = mm[1].toLowerCase(), from = before.length - mm[1].length - 1;
     return showSuggest([...new Set([...Object.keys(NAMES), ...profiles])].filter(u => u !== me && (u.startsWith(q) || nm(u).toLowerCase().startsWith(q))).slice(0, 6).map(u => ({label:nm(u) + ' @' + u, from, ins:'@' + u + ' '}))); }
@@ -1363,11 +1645,11 @@ function react(d, m, key){
 /* composer: lock / mute / slow mode (admin ON is never blocked) */
 const PH = 'Message… use @username to notify someone';
 function composerState(){
-  if (!canSendIn(chat.kind, chat.id)) return {ok:false, msg:'Read-only (admin monitor)'};
+  if (!canSendIn(chat.kind, chat.id)) return {ok:false, msg: viewAs ? '👁 Preview mode: sending is switched off' : 'Read-only (admin monitor)'};
   if (adm()) return {ok:true};
   if (settings.locked) return {ok:false, msg:'🔒 Chat is locked by admin'};
   const mu = tms((settings.mutes || {})[me]);
-  if (mu > Date.now()) return {ok:false, msg:'🔇 You are muted until ' + new Date(mu).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})};
+  if (mu > Date.now()) return {ok:false, msg:'🔇 Muted until ' + new Date(mu).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ((settings.muteWhy || {})[me] ? ' · ' + settings.muteWhy[me] : '')};
   const n = settings.slow | 0;
   if (n > 0) {
     let last = 0;
@@ -1382,13 +1664,13 @@ function updateComposer(){
   inp.disabled = !c.ok; btn.disabled = !c.ok || !!c.soft;
   inp.placeholder = c.ok ? PH : c.msg; btn.textContent = c.soft ? c.wait + 's' : 'Send';
 }
-setInterval(() => { if (me && auth.currentUser) { updateComposer(); updateTyping(); } }, 1000);
+setInterval(() => { if (me && auth.currentUser) { updateComposer(); updateTyping(); sweepExpired(); } }, 1000);
 function applyChatState(){
   const a = $('annBar'), p = $('pinBar');
   if (settings.announce && settings.announce.text) { a.style.display = 'block'; a.textContent = '📢 ' + settings.announce.text; } else a.style.display = 'none';
   if (settings.pin) { p.style.display = 'flex'; $('pinTxt').textContent = '📌 ' + settings.pin.name + ': ' + settings.pin.text; $('unpinBtn').style.display = can('pin') ? 'flex' : 'none'; }
   else p.style.display = 'none';
-  updateComposer();
+  updateComposer(); updateTtlBtn();
 }
 $('pinTxt').onclick = () => settings.pin && jumpTo(settings.pin.id);
 $('unpinBtn').onclick = () => setSet({pin: deleteField()}, 'unpin', '');
@@ -1399,6 +1681,7 @@ function render(){
   box.innerHTML = ''; let lastDay = '';
   lastDocs.forEach(d => {
     const m = d.data(), mine = m.from === me, gone = !!m.deleted, el = document.createElement('div');
+    if (m.exp && tms(m.exp) <= Date.now()) return;              // disappeared message
     const dt = m.ts ? m.ts.toDate() : new Date(), day = dt.toDateString();
     if (day !== lastDay) { lastDay = day; box.append(h('div', {class:'dsep', text:dayLabel(dt)})); }
     el.className = 'msg' + (mine ? ' mine' : '') + (openMsg === d.id ? ' open' : ''); el.dataset.id = d.id;
@@ -1407,7 +1690,9 @@ function render(){
     who.onclick = ev => { if (chat.kind==='group' && m.from!==me) { ev.stopPropagation(); $('msgIn').value += '@'+m.from+' '; $('msgIn').focus(); } };
     const t = document.createElement('time'); t.textContent = m.ts ? dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '…';
     const vipA = isVip(m.from); if (vipA) { who.classList.add('vipname'); el.classList.add('vipmsg'); }
-    el.append(avEl(m.from, 24), who, ...(vipA ? [h('span', {class:'vipbadge', text:'VIP'})] : []), t);
+    el.append(avEl(m.from, 24), who, ...nameChips(m.from), t);
+    if (m.exp && !gone) el.append(h('span', {class:'dmexp', title:'Disappears ' + new Date(tms(m.exp)).toLocaleTimeString(), text:'⏱'}));
+    if (m.toy && !gone) el.classList.add('toy');
     if (m.edited && !gone) { const e = document.createElement('small'); e.className = 'edited'; e.textContent = ' (edited)'; el.append(e); }
     if (starred.has(d.id)) el.append(h('span', {class:'starmark', text:' ' + icon('starOn')}));
     if (m.fx && !gone) el.append(h('span', {class:'fxtag', text:' ✨ ' + m.fx, title:'Play again', onclick: ev => { ev.stopPropagation(); playFx(m.fx); }}));
@@ -1424,14 +1709,16 @@ function render(){
       if (m.st === 'spoiler') { if (revealed.has(d.id)) el.classList.add('rev');
         tx.onclick = ev => { ev.stopPropagation(); if (revealed.has(d.id)) revealed.delete(d.id); else revealed.add(d.id); el.classList.toggle('rev'); }; } }
     const isImg = !gone && /^[a-f0-9]{32}$/.test(m.img || '');
-    if (!(isImg && m.text === '📷 Photo')) el.append(tx);
+    const stk = !gone && m.stk && STK[m.stk];
+    if (stk) el.append(h('div', {class:'stk' + (stk.vip ? ' vip' : '')}, h('div', {class:'big', text:stk.e}), h('div', {class:'cap', text:stk.t})));
+    else if (!(isImg && m.text === '📷 Photo')) el.append(tx);
     if (isImg) { const im = h('img', {class:'chatimg', loading:'lazy', alt:'photo', src:WORKER_URL + '?img=' + m.img});
       im.onclick = ev => { ev.stopPropagation(); $('lightbox').firstChild.src = im.src; $('lightbox').style.display = 'flex'; }; el.append(im); }
-    const rxs = gone ? [] : RX.filter(([k]) => ((m.reactions || {})[k] || []).length);
+    const rxs = gone ? [] : [...RX, ...RXV].filter(([k]) => ((m.reactions || {})[k] || []).length);
     if (rxs.length) {
       const row = h('div', {class:'rxrow'});
       rxs.forEach(([k, e]) => { const l = m.reactions[k], on = l.includes(me);
-        const c = h('button', {class:'rx' + (on ? ' me' : ''), title:l.map(nm).join(', '), text:e + ' ' + l.length});
+        const c = h('button', {class:'rx' + (on ? ' me' : '') + (RXV.some(x => x[0] === k) ? ' vipx' : ''), title:l.map(nm).join(', '), text:e + ' ' + l.length});
         c.onclick = ev => { ev.stopPropagation(); if (part) react(d, m, k); else toast(l.map(nm).join(', ')); };
         row.append(c); });
       el.append(row);
@@ -1442,6 +1729,7 @@ function render(){
     if (!gone) {
       if (part) {
         const pk = h('span', {class:'picker'}); RX.forEach(([k, e]) => pk.append(mk(e, 'React', () => react(d, m, k)))); a.append(pk);
+        const pv = h('span', {class:'picker vp'}); RXV.forEach(([k, e]) => { const bt = mk(e, vipOK() ? 'VIP reaction' : '👑 VIP-only reaction', () => vipOK() ? react(d, m, k) : toast('👑 VIP-only reaction')); bt.classList.add('vx'); if (!vipOK()) bt.style.opacity = '.4'; pv.append(bt); }); a.append(pv);
         a.append(mk(icon('reply'), 'Reply', () => startReply(d.id, m)));
         a.append(mk(starred.has(d.id) ? icon('starOn') : icon('star'), starred.has(d.id) ? 'Remove from saved' : 'Save message', () => toggleStar(d, m)));
         const canOwn = mine && !String(m.text).startsWith('📞') && (adm() || (m.ts && Date.now() - tms(m.ts) < EDIT_MS));
@@ -1471,7 +1759,7 @@ function openChat(kind, id, label){
   const canSend = canSendIn(kind, id);
   $('callBtn').style.display = (kind === 'dm' && id.split('__').includes(me)) ? 'flex' : 'none';
   clearCompose(); $('msgIn').value = canSend ? (localStorage.getItem(draftKey(kind === 'group' ? 'group' : id)) || '') : ''; hideSuggest();
-  openMsg = null; lastRenderedId = ''; newBelow = 0; lastDocs = []; readsData = {}; settings = {}; justOpened = true; updateHeader(); $('msgs').innerHTML = '';
+  openMsg = null; lastRenderedId = ''; newBelow = 0; lastDocs = []; readsData = {}; settings = {}; expSeen = 0; justOpened = true; updateHeader(); $('msgs').innerHTML = '';
   if (unsubChat) unsubChat(); if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) unsubSet();
   if (unsubTyping) { unsubTyping(); unsubTyping = null; } typingData = {}; updateTyping();
   if (canSend) unsubTyping = onSnapshot(doc(db,'typing',readId()), s => { typingData = s.data() || {}; updateTyping(); }, () => {});
@@ -1496,17 +1784,18 @@ async function send(){
     return;
   }
   const cs = composerState(); if (!cs.ok || cs.soft) return toast(cs.msg);
-  let fx = '', st = ''; const L0 = parseLead(raw);
+  let toyKind = ''; const toy = toyMessage(raw); if (toy) { if (toy.err) return toast(toy.err); text = toy.text; toyKind = toy.kind; }
+  let fx = '', st = ''; const L0 = toy ? {any:false} : parseLead(raw);
   if (L0.any) {
     for (const n of [L0.fx, L0.st]) if (n && !tierOK(tierOf(n))) return toast(tierOf(n) === 'vip' ? '👑 That one is VIP-only' : 'That one is admin-only');
     fx = L0.fx; st = L0.st; text = L0.rest || '✨ ' + [fx, st].filter(Boolean).join(' · '); }
   $('msgIn').value = ''; localStorage.removeItem(draftKey(readId())); hideSuggest(); const c = chat, r = replyTo; clearCompose();
-  const data = {from:me, name:nm(me), text, ts:serverTimestamp()}; if (r) data.reply = r; if (fx) data.fx = fx; if (st) data.st = st;
+  const data = {from:me, name:nm(me), text, ts:serverTimestamp(), ...expField()}; if (r) data.reply = r; if (fx) data.fx = fx; if (st) data.st = st; if (toyKind) data.toy = toyKind;
   try {
     const key = readId(), b = writeBatch(db);
     b.set(doc(colRef()), data);
     if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});   // proves slow-mode timing to the rules
-    await b.commit(); pingWorker(c, text);
+    await b.commit(); pingWorker(c, text); addXp(3);
   } catch (e) { if (!$('msgIn').value) $('msgIn').value = raw; toast(e.code === 'permission-denied' ? 'Blocked: chat locked, you are muted, slow mode is on, or the effect is not allowed' : 'Send failed: ' + e.code); }
 }
 $('sendBtn').onclick = send;
@@ -1545,20 +1834,30 @@ async function sendImage(file){
     const {id} = await resp.json(); if (!id) throw new Error('no id');
     const text = caption || '📷 Photo';
     $('msgIn').value = ''; localStorage.removeItem(draftKey(readId())); clearCompose();
-    const data = {from:me, name:nm(me), text, img:id, ts:serverTimestamp()}; if (r) data.reply = r;
+    const data = {from:me, name:nm(me), text, img:id, ts:serverTimestamp(), ...expField()}; if (r) data.reply = r;
     const key = readId(), b = writeBatch(db);
     b.set(doc(colRef()), data);
     if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});
-    await b.commit(); pingWorker(c, caption || '📷 Photo'); $('toast').style.display = 'none';
+    await b.commit(); pingWorker(c, caption || '📷 Photo'); addXp(3); $('toast').style.display = 'none';
   } catch (e) { toast(/img not set up/.test(e.message) ? 'Photo storage is not set up yet' : 'Photo failed: ' + (e.code || e.message)); }
 }
 $('imgBtn').onclick = () => $('imgFile').click();
+$('stkBtn').onclick = showStickers; $('toyBtn').onclick = showToys;
+$('plusBtn').onclick = e => { e.stopPropagation(); const m = $('plusMenu'), o = !m.classList.contains('open'); m.classList.toggle('open', o); $('plusBtn').classList.toggle('on', o); };
+$('plusMenu').addEventListener('click', e => { if (e.target.closest('button')) { $('plusMenu').classList.remove('open'); $('plusBtn').classList.remove('on'); } });
+$('ttlBtn').onclick = () => {
+  const b = openModal('Disappearing messages', 'ttl');
+  b.append(h('p', {class:'hint', text:'New messages in this private chat vanish for both of you after the time you pick. Messages already sent stay.'}));
+  TTLS.forEach(([n, l]) => b.append(h('button', {class:'opt' + ((settings.ttl | 0) === n ? ' on' : ''), text:l, onclick: async () => {
+    try { await setDoc(doc(db,'chatset',readId()), {ttl:n}, {merge:true}); closeModal(); toast(n ? 'Messages now disappear after ' + l : 'Disappearing messages are off'); }
+    catch (e) { toast('Failed: ' + e.code); } }})));
+};
 $('imgFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) sendImage(f); };
 /* ---------- admin ---------- */
 function adm(){ return isAdmin && adminOn; }
 // admin: show / hide MY "typing…" to other people (default hidden; saved on this device)
 const typingShown = () => localStorage.getItem('adminTyping') === '1';
-function drawTypBtn(){ const b = $('typBtn'); b.textContent = '⌨ My typing: ' + (typingShown() ? 'SHOWN' : 'HIDDEN'); }
+function drawTypBtn(){ const b = $('typBtn'); b.textContent = '⌨ My typing is ' + (typingShown() ? 'SHOWN' : 'HIDDEN'); }
 $('typBtn').onclick = () => { localStorage.setItem('adminTyping', typingShown() ? '0' : '1'); drawTypBtn();
   toast(typingShown() ? 'Others will see when you type' : 'Your typing is hidden from others'); };
 function applyAdminUI(fromToggle){
@@ -1566,9 +1865,12 @@ function applyAdminUI(fromToggle){
   $('whoami').textContent = nm(me) + (adm() ? ' (admin)' : '') + (vipMe ? ' 👑 VIP' : ''); $('whoami').className = vipMe ? 'vipname' : '';
   const vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? 'flex' : 'none'; };
   vis('clearBtn', can('delall')); vis('kickAllBtn', adm()); vis('monBtn', can('monitor')); vis('actBtn', can('activity')); vis('auditBtn', can('logs')); vis('typBtn', adm()); drawTypBtn();
-  vis('adminBar', can('delall') || adm() || can('monitor') || can('activity') || can('logs'));
+  vis('adminMenuBtn', isAdmin || can('delall') || can('monitor') || can('activity') || can('logs'));
+  vis('viewBtn', realAdmin() && !viewAs); vis('bcBtn', adm()); vis('updBtn', adm()); vis('autoBtn', adm()); drawAutoBtn();
   vis('toolsBtn', ['lock','slow','announce','pin','mute','warn','delall','export'].some(can));
-  const t = $('adminToggle'); t.style.display = isAdmin ? 'flex' : 'none'; t.textContent = 'Admin: ' + (adminOn ? 'ON' : 'OFF');
+  const t = $('adminToggle'); t.style.display = isAdmin ? 'flex' : 'none'; t.textContent = '🛡 Admin powers: ' + (adminOn ? 'ON' : 'OFF');
+  document.querySelectorAll('#adminBar .mgrp').forEach(g => { g.style.display = [...g.querySelectorAll('button')].some(x => x.style.display !== 'none') ? 'flex' : 'none'; });
+  if ($('adminMenuBtn').style.display === 'none') closeAdminMenu();
   if (!fromToggle) return;
   if (!adm()) closeModal();
   if (!can('monitor') && chat.kind === 'dm' && !chat.id.split('__').includes(me)) return openChat('group', '', 'Group chat');   // leave monitor view
@@ -1596,6 +1898,88 @@ $('monBtn').onclick = () => {
   const p = r.split(',').map(x => x.trim().toLowerCase()).filter(Boolean); if (p.length !== 2) return toast('Enter exactly two usernames');
   openChat('dm', p.sort().join('__'), 'Monitoring · ' + nm(p[0]) + ' & ' + nm(p[1]));
 };
+
+/* ---------- admin menu (grouped), force update, auto-moderation, broadcast ---------- */
+const closeAdminMenu = () => { $('adminBar').classList.remove('open'); $('adminMenuBtn').classList.remove('on'); };
+$('adminMenuBtn').onclick = e => {
+  e.stopPropagation(); const bar = $('adminBar'), open = !bar.classList.contains('open');
+  bar.classList.toggle('open', open); $('adminMenuBtn').classList.toggle('on', open);
+  if (open) bar.style.top = (document.querySelector('header').getBoundingClientRect().bottom + 6) + 'px';
+};
+document.addEventListener('click', e => { const bar = $('adminBar'); if (bar.classList.contains('open') && !bar.contains(e.target) && !$('adminMenuBtn').contains(e.target)) closeAdminMenu(); });
+$('adminBar').addEventListener('click', e => { const bt = e.target.closest('button'); if (bt && !['adminToggle', 'typBtn', 'autoBtn'].includes(bt.id)) closeAdminMenu(); });
+
+$('updBtn').onclick = async () => {
+  if (!isAdmin || !confirm('Make EVERYONE\'s page reload now?\nPress this after you uploaded a new version to GitHub (wait about a minute for GitHub Pages first).')) return;
+  try { await setDoc(doc(db,'control','version'), {v:Date.now(), by:me}); logAudit('force-update', ''); toast('Everyone is reloading…'); } catch (e) { toast('Failed: ' + e.code); }
+};
+// auto-moderation itself runs in the Cloudflare worker (5 messages in 3 seconds = 5-minute mute); this switch turns it on/off
+let autoOn = true;
+const drawAutoBtn = () => { $('autoBtn').textContent = '🛡 Auto-mute spammers: ' + (autoOn ? 'ON' : 'OFF'); };
+$('autoBtn').onclick = async () => {
+  try { await setDoc(doc(db,'control','automod'), {on:!autoOn, by:me, at:Date.now()}); logAudit('automod-toggle', !autoOn ? 'ON' : 'OFF'); toast('Auto-mute is now ' + (!autoOn ? 'ON' : 'OFF')); }
+  catch (e) { toast('Failed: ' + e.code); }
+};
+$('bcBtn').onclick = () => {
+  if (!adm()) return;
+  const people = [...new Set([...Object.keys(NAMES), ...profiles])].filter(u => u !== me), b = openModal('Message everyone privately', 'bc');
+  const ta = h('textarea', {placeholder:'Your message. It is sent separately into your private chat with each person…', maxlength:'500',
+    style:'width:100%;min-height:96px;background:rgba(var(--ov),.05);color:var(--text);border:1px solid var(--neon-border);border-radius:12px;padding:10px;font:inherit;resize:vertical'});
+  const bn = h('input', {type:'checkbox'}); bn.checked = true;
+  const go = h('button', {text:'📢 Send to ' + people.length + ' people', onclick: async () => {
+    const t = ta.value.trim(); if (!t) return toast('Write a message first');
+    if (!confirm('Send this to ' + people.length + ' private chats?')) return;
+    go.disabled = true; let n = 0;
+    for (const u of people) {
+      const id = [me, u].sort().join('__');
+      try { await addDoc(collection(db,'dms',id,'messages'), {from:me, name:nm(me), text:'📢 ' + t, ts:serverTimestamp(), ...(bn.checked ? {st:'banner'} : {})}); pingWorker({kind:'dm', id}, '📢 ' + t); n++; go.textContent = 'Sent ' + n + ' / ' + people.length; }
+      catch {}
+    }
+    logAudit('broadcast-dm', n + ' people: ' + t.slice(0, 80)); toast('Sent to ' + n + ' people'); closeModal();
+  }});
+  b.append(h('p', {class:'hint', text:'Each person gets it as a private message from you (with a push notification if they enabled notifications).'}), ta,
+    h('label', {class:'pw'}, bn, h('span', {text:'Show it as a big banner message'})), h('div', {class:'row', style:'margin-top:8px'}, go));
+};
+
+/* ---------- admin: "Preview as another user" (display only; sending is switched off while previewing) ---------- */
+let viewAs = null, viewSaved = null;
+const realAdmin = () => String((auth.currentUser || {}).email || '').toLowerCase() === ADMIN_EMAIL;
+function applySimRole(){ delete rolesMap[me]; if (viewAs && viewAs.vip) rolesMap[me] = {vip:true, perms:viewAs.perms.slice()}; }
+function drawViewBar(){
+  const v = $('viewBar'); v.innerHTML = '';
+  if (!viewAs) { v.style.display = 'none'; return; }
+  v.style.display = 'flex';
+  v.append(h('span', {text:'👁 Previewing as: ' + viewAs.label + ' · you only SEE what they see, nothing you do is sent.'}),
+    h('button', {class:'btn-back', text:'Switch', onclick:showViewPicker}), h('button', {text:'✕ Exit preview', onclick:endPreview}));
+}
+function startPreview(sim){
+  if (!realAdmin()) return;
+  if (!viewAs) viewSaved = {role: rolesMap[me]};
+  viewAs = sim; isAdmin = false; applySimRole(); closeModal(); drawViewBar(); applyAdminUI(true);
+}
+function endPreview(){
+  if (!viewAs) return;
+  viewAs = null; isAdmin = realAdmin(); delete rolesMap[me]; if (viewSaved && viewSaved.role) rolesMap[me] = viewSaved.role; viewSaved = null;
+  drawViewBar(); applyAdminUI(true); toast('Back to your own view');
+}
+function showViewPicker(){
+  if (!realAdmin()) return;
+  const b = openModal('Preview as…', 'viewas');
+  b.append(h('p', {class:'hint', text:'See the chat the way that person sees it: menus, buttons, effects, stickers, reactions and themes. It is display only. Sending is switched off and your admin powers are not used while you preview. The real server rules still apply to everyone.'}));
+  const def = POWERS.filter(x => x[2]).map(x => x[0]), all = POWERS.map(x => x[0]);
+  const opt = (l, sim) => b.append(h('button', {class:'opt', text:l, onclick: () => startPreview(sim)}));
+  opt('👤 Normal user', {label:'Normal user', vip:false, perms:[]});
+  opt('👑 VIP · no admin powers', {label:'VIP (no powers)', vip:true, perms:[]});
+  opt('👑 VIP · the default powers', {label:'VIP (default powers)', vip:true, perms:def});
+  opt('👑 VIP · every power', {label:'VIP (every power)', vip:true, perms:all});
+  const people = [...new Set([...Object.keys(NAMES), ...profiles])].filter(u => u !== 'admin' && u !== me).sort();
+  if (people.length) {
+    b.append(h('div', {class:'sec'}, h('h4', {text:'Or exactly like a real person'})));
+    people.forEach(u => { const r = rolesMap[u], vip = !!(r && r.vip);
+      opt((vip ? '👑 ' : '👤 ') + nm(u) + (vip ? '  ·  ' + (r.perms || []).length + ' powers' : ''), {label:nm(u), vip, perms: vip ? (r.perms || []).slice() : []}); });
+  }
+}
+$('viewBtn').onclick = showViewPicker;
 
 /* ---------- Music (Spotify embed, plays inside the page; VIP/admin can broadcast) ---------- */
 let musicCtl = {on:false, uri:'', by:''}, musicLocal = '', musicShown = '', musicSeen = '';
@@ -1751,11 +2135,13 @@ function renderTools(){
     settings.pin ? h('button', {class:'btn-clear', text:'Unpin', onclick: () => setSet({pin: deleteField()}, 'unpin', '')}) : '');
 
   if (others.length) {
-    const mu = sel(opts(others)), du = sel([[10,'10 minutes'],[60,'1 hour'],[1440,'24 hours']]);
+    const mu = sel(opts(others)), du = sel([[5,'5 minutes'],[10,'10 minutes'],[60,'1 hour'],[1440,'24 hours'],[10080,'7 days']]), mr = h('input', {placeholder:'Reason (they will see it)…', maxlength:'120'});
     const active = Object.entries(settings.mutes || {}).filter(([, t]) => tms(t) > Date.now());
-    if (can('mute')) sec('Mute user', h('div', {class:'row'}, mu, du, h('button', {text:'Mute', onclick: () => setSet({mutes:{[mu.value]: new Date(Date.now() + du.value * 60000)}}, 'mute', nm(mu.value) + ' ' + du.options[du.selectedIndex].text)})),
-      ...active.map(([u, t]) => h('div', {class:'row', style:'margin-top:8px'}, h('span', {text:'🔇 ' + nm(u) + ' until ' + new Date(tms(t)).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}),
-        h('button', {text:'Unmute', onclick: () => setSet({mutes:{[u]: deleteField()}}, 'unmute', nm(u))}))));
+    if (can('mute')) sec('Mute user (temporary, with a reason)', h('div', {class:'row'}, mu, du), h('div', {class:'row', style:'margin-top:8px'}, mr, h('button', {text:'Mute', onclick: () => {
+        const why = mr.value.trim().slice(0, 120);
+        setSet({mutes:{[mu.value]: new Date(Date.now() + du.value * 60000)}, muteWhy:{[mu.value]: why || deleteField()}}, 'mute', nm(mu.value) + ' ' + du.options[du.selectedIndex].text + (why ? ' · ' + why : '')); mr.value = ''; }})),
+      ...active.map(([u, t]) => h('div', {class:'row', style:'margin-top:8px'}, h('span', {text:'🔇 ' + nm(u) + ' until ' + new Date(tms(t)).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ((settings.muteWhy || {})[u] ? ' · ' + settings.muteWhy[u] : '')}),
+        h('button', {text:'Unmute', onclick: () => setSet({mutes:{[u]: deleteField()}, muteWhy:{[u]: deleteField()}}, 'unmute', nm(u))}))));
 
     const wu = sel(opts(others)), wt = h('input', {placeholder:'Private warning…', maxlength:'200'});
     if (can('warn')) sec('Warn user (private pop-up only they see)', h('div', {class:'row'}, wu, wt, h('button', {text:'Send', onclick: async () => {
@@ -1812,7 +2198,7 @@ async function showLogs(){
     const s = await getDocs(query(collection(db,'audit'), orderBy('at','desc'), limit(200)));
     if (modalKind !== 'audit') return; box.innerHTML = '';
     if (!s.size) box.append(h('p', {class:'hint', text:'Nothing logged yet.'}));
-    const RED = ['ban','unban','kick','logout-all','clear-history','clear-logs','delete-user-messages'];
+    const RED = ['ban','tempban','unban','kick','logout-all','clear-history','clear-logs','delete-user-messages','automute'];
     s.docs.forEach(d => { const x = d.data(), vip = isVip(x.by);
       box.append(h('div', {class:'arow', style: RED.includes(x.action) ? 'border-left:3px solid #ff4b2b;padding-left:8px' : /^vip|avatar/.test(x.action) ? 'border-left:3px solid #ffd700;padding-left:8px' : ''},
         h('b', {text:(x.at ? x.at.toDate().toLocaleString() : '…') + ' · ' + nm(x.by) + (vip ? ' 👑' : '') + ' · ' + x.action}), h('span', {text:(x.chat || '') + (x.detail ? ' — ' + x.detail : '')}))); });
@@ -1847,18 +2233,24 @@ async function getIce(){
   }
   iceCache = list; iceAt = Date.now(); return list;
 }
+let ringAudio = null;
 function ring(kind){
   stopRing();
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    const beep = () => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.frequency.value = kind === 'in' ? 880 : 440; o.connect(g); g.connect(ac.destination);
+    if (kind === 'in') {                                           // incoming call: your chosen ringtone
+      const buzz = () => { if (navigator.vibrate) navigator.vibrate([300,150,300]); }, id = sndSel('ring'), cd = localStorage.getItem('sndCustom_ring');
+      if (id === 'custom' && cd) { ringAudio = new Audio(cd); ringAudio.loop = true; ringAudio.play().catch(() => {}); buzz(); return; }
+      const rs = RING_SOUNDS[id] || RING_SOUNDS.classic, go = () => { playPattern(ac, rs.p); buzz(); }; go(); ringT = setInterval(go, rs.loop); return;
+    }
+    const beep = () => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;     // outgoing call: calm ring-back
+      o.frequency.value = 440; o.connect(g); g.connect(ac.destination);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-      o.start(t); o.stop(t + 0.8); if (kind === 'in' && navigator.vibrate) navigator.vibrate([300,150,300]); };
-    beep(); ringT = setInterval(beep, kind === 'in' ? 1600 : 3000);
+      o.start(t); o.stop(t + 0.8); };
+    beep(); ringT = setInterval(beep, 3000);
   } catch {}
 }
-function stopRing(){ clearInterval(ringT); ringT = null; try { navigator.vibrate && navigator.vibrate(0); } catch {} }
+function stopRing(){ clearInterval(ringT); ringT = null; try { if (ringAudio) { ringAudio.pause(); ringAudio = null; } navigator.vibrate && navigator.vibrate(0); } catch {} }
 function flashTitle(on, who){
   clearInterval(titleT); document.title = 'NEON CHAT';
   if (on) { let f = 0; titleT = setInterval(() => { document.title = (f ^= 1) ? '📞 ' + who + ' calling…' : 'NEON CHAT'; }, 800); }
