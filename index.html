@@ -248,17 +248,40 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 .lbrow{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px}.lbrow .xp{margin-left:auto;color:var(--muted);font-size:11px}
 .xpbar{height:10px;border-radius:6px;background:rgba(var(--ov),.1);overflow:hidden;margin:6px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--grad-1),var(--grad-3));border-radius:6px;transition:width .5s}
 .bdg{display:flex;flex-wrap:wrap;gap:8px}.bdg span{padding:5px 10px;border-radius:12px;border:1px solid var(--neon-border);font-size:12px}.bdg span.got{border-color:var(--neon-green);background:rgba(var(--ng-rgb),.12)}.bdg span.no{opacity:.4}
+#suerr{color:#ff4b2b;font-size:12px;text-align:center;min-height:14px}
+#waitCard{width:min(420px,100%);padding:22px 24px;border-radius:24px;text-align:center;background:linear-gradient(135deg,rgba(255,193,7,.2),rgba(255,87,34,.18));border:2px solid #ffc107;animation:waitPulse 1.6s ease-in-out infinite}
+#waitCard .wi{font-size:48px;display:inline-block;animation:waitFlip 2.4s ease-in-out infinite}
+#waitCard h2{margin:6px 0 8px;font-size:21px;letter-spacing:1.5px;color:#ffc107;text-transform:uppercase;text-shadow:0 0 14px rgba(255,193,7,.6)}
+#waitCard p{margin:5px 0;color:var(--text);font-size:14px;line-height:1.4}
+#waitCard.declined{border-color:#ff4b2b;background:linear-gradient(135deg,rgba(255,75,43,.22),rgba(255,0,100,.16));animation:declPulse 1.6s ease-in-out infinite}#waitCard.declined h2{color:#ff6b4b;text-shadow:0 0 14px rgba(255,75,43,.6)}
+@keyframes waitPulse{0%,100%{box-shadow:0 0 22px rgba(255,193,7,.35)}50%{box-shadow:0 0 60px rgba(255,193,7,.85)}}
+@keyframes declPulse{0%,100%{box-shadow:0 0 22px rgba(255,75,43,.4)}50%{box-shadow:0 0 60px rgba(255,75,43,.9)}}
+@keyframes waitFlip{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
+.nbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff1744;color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(255,23,68,.8)}
+#adminMenuBtn{position:relative}#adminMenuBtn.alert{animation:declPulse 1.4s infinite}
+.rqrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--neon-border)}.rqrow .info{flex:1;min-width:0;font-size:13px}.rqrow .row{margin-top:8px}
 </style>
 </head>
 <body>
 
 <div id="login">
   <h1 class="studio-title">NEON CHAT</h1>
+  <div id="waitCard" style="display:none"></div>
   <form id="loginForm">
     <input id="u" placeholder="Username" autocomplete="username" required>
     <input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
     <button type="submit">Log in</button>
     <div id="err"></div>
+    <button type="button" id="toSignup" class="btn-back">New here? Request access</button>
+  </form>
+  <form id="signupForm" style="display:none">
+    <h3 style="margin:0;text-align:center;letter-spacing:2px">REQUEST ACCESS</h3>
+    <input id="su_user" placeholder="Choose a username" autocomplete="username" required minlength="3" maxlength="20">
+    <input id="su_name" placeholder="Display name (optional)" maxlength="24">
+    <input id="su_pass" type="password" placeholder="Choose a password (6+ characters)" autocomplete="new-password" required minlength="6">
+    <button type="submit">Sign up</button>
+    <div id="suerr"></div>
+    <button type="button" id="toLogin" class="btn-back">Back to log in</button>
   </form>
 </div>
 
@@ -271,7 +294,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <button id="ytBtn" class="btn-back hbtn" title="YouTube">▶<span class="lbl"> YouTube</span></button>
       <button id="starsBtn" class="btn-back hbtn" title="Saved messages">⭐<span class="lbl"> Saved</span></button>
       <button id="setBtn" class="btn-back hbtn" title="Settings">⚙<span class="lbl"> Settings</span></button>
-      <button id="adminMenuBtn" class="hbtn adm" style="display:none" title="Admin menu">🛡<span class="lbl"> Admin</span></button>
+      <button id="adminMenuBtn" class="hbtn adm" style="display:none" title="Admin menu">🛡<span class="lbl"> Admin</span><span id="reqBadge" class="nbadge"></span></button>
       <button id="notifBtn" class="btn-back hbtn" title="Notifications">🔔 Enable notifications</button>
       <button class="btn-clear hbtn out" id="outBtn">⏻<span class="lbl"> Log out</span></button>
     </div>
@@ -285,6 +308,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <button class="btn-back" id="viewBtn">👁 Preview as another user</button>
     </div>
     <div class="mgrp"><h5>Watch</h5>
+      <button class="btn-back" id="reqBtn">🔔 Join requests</button>
       <button class="btn-back" id="monBtn">🕵 Monitor a private chat</button>
       <button class="btn-back" id="actBtn">📊 Activity</button>
       <button class="btn-back" id="auditBtn">📜 Logs</button>
@@ -360,7 +384,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,addDoc,deleteDoc,onSnapshot,query,orderBy,limit,serverTimestamp,getDocs,writeBatch,arrayUnion,arrayRemove,where,updateDoc,deleteField,getDoc,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getMessaging,getToken,onMessage} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
@@ -400,7 +424,7 @@ const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), db = getFiresto
 // Stay logged in (even after closing the browser) until the user presses Log out
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 const $ = id => document.getElementById(id);
-const nm = u => NAMES[u] || u;
+const nm = u => NAMES[u] || (userDocs[u] && userDocs[u].name) || u;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let me = '', isAdmin = false, chat = {kind:'group', id:'', label:'Group chat'}, profiles = [], unsubs = [], unsubChat = null;
 const dmWatch = new Map();
@@ -553,19 +577,25 @@ async function logout(){
 }
 
 onAuthStateChanged(auth, async user => {
+  if (signingUp) return;                                  // the sign-up form is still busy creating the request
   if (callRef || pc) endCall(true, false);
   unsubs.forEach(f => f()); unsubs = []; if (unsubChat) unsubChat();
   dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic(); resetYt();
   if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) { unsubSet(); unsubSet = null; } if (unsubTyping) { unsubTyping(); unsubTyping = null; }
-  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
+  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; pendingMap = {}; pendFirst = true; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
   me = user.email.split('@')[0].toLowerCase();
   isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
+  if (!isAdmin) {                                          // not accepted yet (or declined)? stay on the login page with a big message
+    const g = await memberGate(me);
+    if (!g.ok) { me = ''; try { await signOut(auth); } catch {} showWait(g.declined ? 'declined' : 'pending', g.name, g.reason); return; }
+  }
+  $('waitCard').style.display = 'none';
   try { const bd = await getDoc(doc(db,'bans',me)), bx = bd.exists() ? bd.data() : null;
     if (bx && !isAdmin && (!bx.until || bx.until > Date.now())) { $('err').textContent = '🚫 This account is banned' + (bx.until ? ' until ' + new Date(bx.until).toLocaleString() : '') + (bx.reason ? ': ' + bx.reason : '.'); me = ''; signOut(auth); return; } } catch {}
   $('login').style.display = 'none'; $('app').style.display = 'flex'; $('p').value = '';
   adminOn = isAdmin && localStorage.getItem('adminOn') !== '0'; applyAdminUI();
-  await setDoc(doc(db,'users',me), {name:nm(me), email:user.email}, {merge:true}).catch(() => {});
+  await setDoc(doc(db,'users',me), {name:NAMES[me] || approvedName || me, email:user.email}, {merge:true}).catch(() => {});
   beat(true); hbT = setInterval(() => { if (!document.hidden) beat(true); }, 60000);
   unsubs.push(onSnapshot(collection(db,'presence'), s => {
     presence = {}; s.forEach(d => { const v = d.data(); presence[d.id] = {online:!!v.online, t: v.t && v.t.toMillis ? v.t.toMillis() : Date.now()}; });
@@ -602,6 +632,13 @@ onAuthStateChanged(auth, async user => {
     if (!cur) return;                                   // first time on this device: nothing to reload
     toast('🔄 New version: reloading…'); setTimeout(() => location.replace(location.pathname + '?u=' + d.v), 1200);
   }, () => {}));
+  if (isAdmin) {
+    seedApproved();
+    unsubs.push(onSnapshot(collection(db,'pending'), s => {
+      if (!pendFirst) s.docChanges().forEach(c => { if (c.type === 'added' && c.doc.data().status === 'pending') { toast('🔔 New join request: ' + (c.doc.data().name || c.doc.id)); ding(true); } });
+      pendFirst = false; pendingMap = {}; s.docs.forEach(d => { pendingMap[d.id] = d.data(); }); drawReqBadge(); if (modalKind === 'req') drawRequests();
+    }, () => {}));
+  }
   if (isAdmin) unsubs.push(onSnapshot(doc(db,'control','automod'), s => { autoOn = !s.exists() || s.data().on !== false; drawAutoBtn(); }, () => {}));
   unsubs.push(onSnapshot(collection(db,'stars',me,'items'), s => { starred = new Map(s.docs.map(x => [x.id, x.data()])); render(); if (modalKind === 'stars') renderStars(); }, () => {}));
   let first = true;   // remote log-out: reacts only to changes made after we logged in
@@ -1865,7 +1902,7 @@ function applyAdminUI(fromToggle){
   $('whoami').textContent = nm(me) + (adm() ? ' (admin)' : '') + (vipMe ? ' 👑 VIP' : ''); $('whoami').className = vipMe ? 'vipname' : '';
   const vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? 'flex' : 'none'; };
   vis('clearBtn', can('delall')); vis('kickAllBtn', adm()); vis('monBtn', can('monitor')); vis('actBtn', can('activity')); vis('auditBtn', can('logs')); vis('typBtn', adm()); drawTypBtn();
-  vis('adminMenuBtn', isAdmin || can('delall') || can('monitor') || can('activity') || can('logs'));
+  vis('reqBtn', adm()); vis('adminMenuBtn', isAdmin || can('delall') || can('monitor') || can('activity') || can('logs'));
   vis('viewBtn', realAdmin() && !viewAs); vis('bcBtn', adm()); vis('updBtn', adm()); vis('autoBtn', adm()); drawAutoBtn();
   vis('toolsBtn', ['lock','slow','announce','pin','mute','warn','delall','export'].some(can));
   const t = $('adminToggle'); t.style.display = isAdmin ? 'flex' : 'none'; t.textContent = '🛡 Admin powers: ' + (adminOn ? 'ON' : 'OFF');
@@ -1894,10 +1931,111 @@ $('clearBtn').onclick = async () => {
 };
 $('kickAllBtn').onclick = async () => { await setDoc(doc(db,'control','logout'), {target:'all', at:Date.now()}); logAudit('logout-all', ''); toast('Everyone else was logged out'); };
 $('monBtn').onclick = () => {
-  const r = prompt('Two usernames, e.g.  alice,bob'); if (!r) return;
-  const p = r.split(',').map(x => x.trim().toLowerCase()).filter(Boolean); if (p.length !== 2) return toast('Enter exactly two usernames');
-  openChat('dm', p.sort().join('__'), 'Monitoring · ' + nm(p[0]) + ' & ' + nm(p[1]));
+  if (!can('monitor')) return;
+  const people = [...new Set([...Object.keys(NAMES), ...profiles])].sort(), b = openModal('Monitor a private chat', 'mon');
+  const mk = () => { const sl = h('select'); people.forEach(u => sl.append(h('option', {value:u, text:nm(u) + '  (@' + u + ')'}))); return sl; };
+  const p1 = mk(), p2 = mk(); if (people[1]) p2.value = people[1];
+  b.append(h('p', {class:'hint', text:'Pick the two people. You will see their private chat read-only. They are not told.'}),
+    h('div', {class:'sec'}, h('h4', {text:'Person 1'}), p1), h('div', {class:'sec'}, h('h4', {text:'Person 2'}), p2),
+    h('div', {class:'row'}, h('button', {text:'🕵 Open the chat', onclick: () => {
+      if (p1.value === p2.value) return toast('Pick two different people');
+      const p = [p1.value, p2.value].sort(); closeModal(); openChat('dm', p.join('__'), 'Monitoring · ' + nm(p[0]) + ' & ' + nm(p[1]));
+      if (isAdmin) logAudit('monitor-dm', nm(p[0]) + ' & ' + nm(p[1]));
+    }})));
 };
+
+/* ---------- sign-up with admin approval ---------- */
+let signingUp = false, approvedName = '', pendingMap = {}, pendFirst = true;
+function showWait(kind, who, why){
+  const c = $('waitCard'), dec = kind === 'declined'; c.className = dec ? 'declined' : ''; c.style.display = 'block'; c.innerHTML = '';
+  c.append(h('div', {class:'wi', text: dec ? '⛔' : '⏳'}), h('h2', {text: dec ? 'Request declined' : 'Waiting for admin’s approval'}),
+    h('p', {text: dec ? (why ? 'Reason: ' + why : 'The admin did not accept this request.') : 'Hi ' + who + '! Your account is created, but you cannot enter the chat until the admin accepts you.'}),
+    dec ? '' : h('p', {text:'Nothing else to do. Come back and log in again later.'}));
+}
+// is this person allowed in? (approved list, or an existing member profile)
+async function memberGate(u){
+  try { const a = await getDoc(doc(db,'approved',u)); if (a.exists()) { approvedName = (a.data() || {}).name || ''; return {ok:true}; } } catch {}
+  try { const x = await getDoc(doc(db,'users',u)); if (x.exists()) return {ok:true}; } catch {}
+  let p = null; try { const d = await getDoc(doc(db,'pending',u)); if (d.exists()) p = d.data(); } catch {}
+  if (!p) { try { await setDoc(doc(db,'pending',u), {name:u, email:auth.currentUser.email.toLowerCase(), status:'pending', at:serverTimestamp()}); p = {name:u, status:'pending'}; } catch {} }
+  return {ok:false, declined:!!(p && p.status === 'declined'), reason:p && p.reason, name:(p && p.name) || u};
+}
+$('toSignup').onclick = () => { $('loginForm').style.display = 'none'; $('signupForm').style.display = 'flex'; $('waitCard').style.display = 'none'; $('suerr').textContent = ''; };
+$('toLogin').onclick = () => { $('signupForm').style.display = 'none'; $('loginForm').style.display = 'flex'; };
+$('signupForm').onsubmit = async e => {
+  e.preventDefault(); const er = $('suerr'); er.textContent = '';
+  const u = $('su_user').value.trim().toLowerCase(), dn = ($('su_name').value.trim() || u).slice(0, 24), pw = $('su_pass').value;
+  if (!/^[a-z0-9][a-z0-9._-]{2,19}$/.test(u)) return er.textContent = 'Username: 3–20 letters, numbers, dot, dash or underscore';
+  if (NAMES[u] || EMAILS[u] || ['admin', 'system', 'automod'].includes(u)) return er.textContent = 'That username is taken';
+  if (pw.length < 6) return er.textContent = 'Password needs at least 6 characters';
+  signingUp = true; const email = u + '@' + EMAIL_DOMAIN;
+  try {
+    await createUserWithEmailAndPassword(auth, email, pw);
+    await setDoc(doc(db,'pending',u), {name:dn, email, status:'pending', at:serverTimestamp()});
+    await signOut(auth); signingUp = false;
+    $('signupForm').reset(); $('signupForm').style.display = 'none'; $('loginForm').style.display = 'flex'; showWait('pending', dn);
+  } catch (x) {
+    signingUp = false; try { await signOut(auth); } catch {}
+    er.textContent = x.code === 'auth/email-already-in-use' ? 'That username is taken' : x.code === 'auth/weak-password' ? 'Password needs at least 6 characters' : 'Sign-up failed: ' + (x.code || x.message);
+  }
+};
+// admin: everybody who was here before is approved automatically (once), so only NEW people ever wait
+async function seedApproved(){
+  try {
+    const [a, u] = await Promise.all([getDocs(collection(db,'approved')), getDocs(collection(db,'users'))]);
+    const have = new Set(a.docs.map(d => d.id)), want = new Set([...Object.keys(NAMES), ...u.docs.map(d => d.id)]); want.delete('admin');
+    const miss = [...want].filter(x => !have.has(x)); if (!miss.length) return;
+    const bt = writeBatch(db);
+    miss.slice(0, 400).forEach(x => bt.set(doc(db,'approved',x), {name: NAMES[x] || ((u.docs.find(d => d.id === x) || {data: () => ({})}).data().name) || x, email: EMAILS[x] || (x + '@' + EMAIL_DOMAIN), legacy:true, by:'system', at:Date.now()}));
+    await bt.commit();
+  } catch {}
+}
+// admin: join requests panel
+function drawReqBadge(){
+  const n = Object.values(pendingMap).filter(p => p.status !== 'declined').length, b = $('reqBadge');
+  b.textContent = n; b.style.display = n ? 'flex' : 'none'; $('adminMenuBtn').classList.toggle('alert', n > 0);
+  $('reqBtn').textContent = '🔔 Join requests' + (n ? ' (' + n + ')' : '');
+}
+function showRequests(){ openModal('Join requests', 'req'); drawRequests(); }
+function drawRequests(){
+  const b = $('mBody'); b.innerHTML = '';
+  const when = p => p.at ? new Date(tms(p.at)).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : 'just now';
+  const all = Object.entries(pendingMap).sort((x, y) => (y[1].at ? tms(y[1].at) : Date.now()) - (x[1].at ? tms(x[1].at) : Date.now()));
+  const wait = all.filter(([, p]) => p.status !== 'declined'), dec = all.filter(([, p]) => p.status === 'declined');
+  if (!all.length) b.append(h('p', {class:'hint', text:'No join requests right now. 🎉  New people sign up from the login page ("New here? Request access").'}));
+  const row = ([u, p], declined) => {
+    const why = h('input', {placeholder:'Reason (optional)', maxlength:'120', style:'flex:1'});
+    const btns = declined
+      ? h('div', {class:'row'}, h('button', {text:'✔ Accept anyway', onclick: () => acceptReq(u)}), h('button', {class:'btn-clear', text:'🗑 Delete login', onclick: () => deleteReq(u)}))
+      : h('div', {class:'row'}, h('button', {text:'✔ Accept', onclick: () => acceptReq(u)}), why, h('button', {class:'btn-clear', text:'✖ Decline', onclick: () => declineReq(u, why.value)}));
+    return h('div', {class:'rqrow'}, avFrom(u, null, 40, false), h('div', {class:'info'}, h('div', {}, h('b', {text:p.name || u}), declined ? h('span', {class:'tag red', text:'declined'}) : h('span', {class:'tag gold', text:'waiting'})),
+      h('div', {class:'hint', text:'@' + u + ' · asked ' + when(p) + (declined && p.reason ? ' · reason: ' + p.reason : '')}), btns));
+  };
+  if (wait.length) b.append(h('div', {class:'sec'}, h('h4', {text:'Waiting for you (' + wait.length + ')'}), ...wait.map(x => row(x, false))));
+  if (dec.length) b.append(h('div', {class:'sec'}, h('h4', {text:'Declined'}), ...dec.map(x => row(x, true)),
+    h('p', {class:'hint', text:'“Delete login” removes the account so that username can be used again (needs the updated worker.js).'})));
+}
+async function acceptReq(u){
+  if (!isAdmin) return; const p = pendingMap[u] || {};
+  try {
+    await setDoc(doc(db,'approved',u), {name:p.name || u, email:p.email || (u + '@' + EMAIL_DOMAIN), by:me, at:Date.now()});
+    await deleteDoc(doc(db,'pending',u)); logAudit('accept-request', (p.name || u) + ' (@' + u + ')'); toast('✔ ' + (p.name || u) + ' can enter the chat now');
+  } catch (e) { toast('Failed: ' + e.code); }
+}
+async function declineReq(u, reason){
+  if (!isAdmin) return; const p = pendingMap[u] || {};
+  try { await setDoc(doc(db,'pending',u), {...p, status:'declined', reason:String(reason || '').trim().slice(0, 120), by:me, decidedAt:Date.now()});
+    logAudit('decline-request', (p.name || u) + ' (@' + u + ')' + (reason ? ': ' + reason : '')); toast('Declined ' + (p.name || u)); } catch (e) { toast('Failed: ' + e.code); }
+}
+async function deleteReq(u){
+  if (!isAdmin || !confirm('Delete the login @' + u + '? They can sign up again.')) return;
+  try { const idToken = await auth.currentUser.getIdToken();
+    const r = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'deleteuser', target:u})});
+    if (!r.ok) return toast('Could not delete: ' + (await r.text()).slice(0, 80) + ' (is worker.js updated?)');
+    logAudit('delete-request', '@' + u); toast('Deleted @' + u);
+  } catch { toast('Could not reach the worker'); }
+}
+$('reqBtn').onclick = showRequests;
 
 /* ---------- admin menu (grouped), force update, auto-moderation, broadcast ---------- */
 const closeAdminMenu = () => { $('adminBar').classList.remove('open'); $('adminMenuBtn').classList.remove('on'); };
