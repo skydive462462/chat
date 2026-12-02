@@ -383,6 +383,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 <div id="toast"></div>
 
 <script type="module">
+if (window.top !== window.self) { try { window.top.location = window.self.location; } catch { document.documentElement.innerHTML = ''; } }   // never run inside another site's frame
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,addDoc,deleteDoc,onSnapshot,query,orderBy,limit,serverTimestamp,getDocs,writeBatch,arrayUnion,arrayRemove,where,updateDoc,deleteField,getDoc,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -421,6 +422,14 @@ const NAMES = {
 /* ============================================ */
 
 const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), db = getFirestore(app);
+// App Check (stops bots from mass-creating accounts). This is the PUBLIC site key of a reCAPTCHA Enterprise key (Google Cloud console →
+// reCAPTCHA → keys). Register the same key in Firebase console → Security → App Check → Apps → reCAPTCHA Enterprise, then enforce.
+const APPCHECK_SITE_KEY = "6LccSTouAAAAAOcDhv4RbaYXgY239eZt6QHVtxBS";
+if (APPCHECK_SITE_KEY) {
+  try { const ac = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");
+    ac.initializeAppCheck(app, {provider:new ac.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled:true}); }
+  catch (e) { console.warn('App Check could not start', e); }
+}
 // Stay logged in (even after closing the browser) until the user presses Log out
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 const $ = id => document.getElementById(id);
@@ -487,9 +496,9 @@ const STK_VIP = [['boss','😎','Boss mode'], ['crownme','👑','Bow down'], ['r
 const STK = Object.fromEntries([...STK_PUB.map(x => [x[0], {e:x[1], t:x[2], vip:false}]), ...STK_VIP.map(x => [x[0], {e:x[1], t:x[2], vip:true}])]);
 const expField = () => (chat.kind === 'dm' && (settings.ttl | 0) > 0) ? {exp:new Date(Date.now() + settings.ttl * 1000)} : {};
 async function commitMsg(data){
-  const key = readId(), b = writeBatch(db); b.set(doc(colRef()), data);
+  const key = readId(), b = writeBatch(db), mref = doc(colRef()); b.set(mref, data);
   if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});
-  await b.commit();
+  await b.commit(); return mref.id;
 }
 async function sendSticker(id){
   const s = STK[id]; if (!s) return;
@@ -498,7 +507,7 @@ async function sendSticker(id){
   const cs = composerState(); if (!cs.ok || cs.soft) return toast(cs.msg);
   closeModal(); const c = chat, r = replyTo; clearCompose();
   const data = {from:me, name:nm(me), text:s.e + ' ' + s.t, stk:id, ts:serverTimestamp(), ...expField()}; if (r) data.reply = r;
-  try { await commitMsg(data); pingWorker(c, s.e + ' ' + s.t); addXp(3); }
+  try { const mid = await commitMsg(data); pingWorker(c, s.e + ' ' + s.t, mid); addXp(3); }
   catch (e) { toast(e.code === 'permission-denied' ? 'Blocked: chat locked, you are muted, slow mode is on, or that sticker is VIP-only' : 'Send failed: ' + e.code); }
 }
 function showStickers(){
@@ -595,7 +604,7 @@ onAuthStateChanged(auth, async user => {
     if (bx && !isAdmin && (!bx.until || bx.until > Date.now())) { $('err').textContent = '🚫 This account is banned' + (bx.until ? ' until ' + new Date(bx.until).toLocaleString() : '') + (bx.reason ? ': ' + bx.reason : '.'); me = ''; signOut(auth); return; } } catch {}
   $('login').style.display = 'none'; $('app').style.display = 'flex'; $('p').value = '';
   adminOn = isAdmin && localStorage.getItem('adminOn') !== '0'; applyAdminUI();
-  await setDoc(doc(db,'users',me), {name:NAMES[me] || approvedName || me, email:user.email}, {merge:true}).catch(() => {});
+  await setDoc(doc(db,'users',me), {name:NAMES[me] || approvedName || me, email:user.email, uid:user.uid}, {merge:true}).catch(() => {});
   beat(true); hbT = setInterval(() => { if (!document.hidden) beat(true); }, 60000);
   unsubs.push(onSnapshot(collection(db,'presence'), s => {
     presence = {}; s.forEach(d => { const v = d.data(); presence[d.id] = {online:!!v.online, t: v.t && v.t.toMillis ? v.t.toMillis() : Date.now()}; });
@@ -633,7 +642,6 @@ onAuthStateChanged(auth, async user => {
     toast('🔄 New version: reloading…'); setTimeout(() => location.replace(location.pathname + '?u=' + d.v), 1200);
   }, () => {}));
   if (isAdmin) {
-    seedApproved();
     unsubs.push(onSnapshot(collection(db,'pending'), s => {
       if (!pendFirst) s.docChanges().forEach(c => { if (c.type === 'added' && c.doc.data().status === 'pending') { toast('🔔 New join request: ' + (c.doc.data().name || c.doc.id)); ding(true); } });
       pendFirst = false; pendingMap = {}; s.docs.forEach(d => { pendingMap[d.id] = d.data(); }); drawReqBadge(); if (modalKind === 'req') drawRequests();
@@ -657,7 +665,7 @@ onAuthStateChanged(auth, async user => {
   let gFirst = true; const mention = new RegExp('@' + me.replace(/[^\w]/g, '\\$&') + '(?!\\w)', 'i');
   unsubs.push(onSnapshot(query(collection(db,'group'), orderBy('ts','desc'), limit(1)), s => {
     if (gFirst) { gFirst = false; return; }
-    s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump('group'); ding(); } if (m.from !== me && mention.test(m.text || '')) alertUser(m.name + ' mentioned you', m.text, 'group', ''); } });
+    s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump('group'); ding(); } if (m.from !== me && mention.test(m.text || '')) alertUser(nm(m.from) + ' mentioned you', m.text, 'group', ''); } });
   }, () => {}));
   // incoming voice calls
   unsubs.push(onSnapshot(query(collection(db,'calls'), where('to','==',me), where('status','==','ringing')),
@@ -702,7 +710,7 @@ function watchDMs(list){
     const id = [me,u].sort().join('__'); if (dmWatch.has(id)) return; let first = true;
     dmWatch.set(id, onSnapshot(query(collection(db,'dms',id,'messages'), orderBy('ts','desc'), limit(1)), s => {
       if (first) { first = false; return; }
-      s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump(id); ding(); } if (m.from !== me) alertUser(m.name + ' (private)', m.text, 'dm', id); } });
+      s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump(id); ding(); } if (m.from !== me) alertUser(nm(m.from) + ' (private)', m.text, 'dm', id); } });
     }, () => {}));
   });
 }
@@ -715,10 +723,10 @@ function alertUser(title, body, kind, id){
     navigator.serviceWorker?.getRegistration().then(r => r ? r.showNotification(title, o) : new Notification(title, o)).catch(() => {});
   }
 }
-async function pingWorker(c, text){
+async function pingWorker(c, text, mid){
   if (!WORKER_URL) return;
   try { const idToken = await auth.currentUser.getIdToken();
-    fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, kind:c.kind, chat:c.id, text, name:nm(me)})}).catch(() => {}); } catch {}
+    fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, kind:c.kind, chat:c.id, mid})}).catch(() => {}); } catch {}
 }
 
 /* ---------- chat ---------- */
@@ -752,7 +760,7 @@ function setBar(){
 }
 function clearCompose(){ replyTo = null; editing = null; setBar(); }
 $('replyX').onclick = () => { if (editing) $('msgIn').value = ''; clearCompose(); };
-function startReply(id, m){ editing = null; replyTo = {id, name: m.name || m.from, text: String(m.text || '').slice(0, 80)}; setBar(); $('msgIn').focus(); }
+function startReply(id, m){ editing = null; replyTo = {id, name: nm(m.from), text: String(m.text || '').slice(0, 80)}; setBar(); $('msgIn').focus(); }
 function startEdit(d, m){ replyTo = null; editing = {ref: d.ref, old: m.text}; $('msgIn').value = m.text; setBar(); $('msgIn').focus(); }
 function jumpTo(id){
   const el = $('msgs').querySelector('[data-id="' + id + '"]');
@@ -1187,7 +1195,7 @@ function drawUsers(b){
     if (!is) {
       bt(vip ? '✏ VIP powers' : '👑 Make VIP', () => vipDialog(u));
       if (vip) bt('✖ Remove VIP', () => removeVip(u), 'btn-clear');
-      if (!self) { bt('⏏ Kick', () => kickOne(u), 'btn-clear'); bt(banned ? '✅ Unban' : '🚫 Ban', () => banned ? unbanUser(u) : banDialog(u), banned ? 'btn-back' : 'btn-clear'); }
+      if (!self) { bt('🗑 Delete user', () => deleteAccount(u), 'btn-clear'); bt('⏏ Kick', () => kickOne(u), 'btn-clear'); bt(banned ? '✅ Unban' : '🚫 Ban', () => banned ? unbanUser(u) : banDialog(u), banned ? 'btn-back' : 'btn-clear'); }
     }
     bt('ℹ Details', () => userDetails(u, detail));
     b.append(h('div', {class:'urow'}, avEl(u, 44), h('div', {class:'info'}, top, detail, btns)));
@@ -1643,7 +1651,7 @@ $('jumpBtn').onclick = () => { const b = $('msgs'); b.scrollTo({top:b.scrollHeig
 function toggleStar(d, m){
   const ref = doc(db,'stars',me,'items',d.id);
   if (starred.has(d.id)) deleteDoc(ref).catch(() => {});
-  else setDoc(ref, {ck:readId(), cl:chat.label, name:m.name || m.from, text:String(m.text).slice(0, 300), at:Date.now()}).catch(e => toast('Save failed: ' + e.code));
+  else setDoc(ref, {ck:readId(), cl:chat.label, name:nm(m.from), text:String(m.text).slice(0, 300), at:Date.now()}).catch(e => toast('Save failed: ' + e.code));
 }
 $('starsBtn').onclick = () => { openModal('Saved messages', 'stars'); renderStars(); };
 function renderStars(){
@@ -1723,7 +1731,7 @@ function render(){
     if (day !== lastDay) { lastDay = day; box.append(h('div', {class:'dsep', text:dayLabel(dt)})); }
     el.className = 'msg' + (mine ? ' mine' : '') + (openMsg === d.id ? ' open' : ''); el.dataset.id = d.id;
     if (m.st && !gone && ST_ALL.includes(m.st)) el.classList.add('st-' + m.st);
-    const who = document.createElement('b'); who.textContent = m.name || m.from;
+    const who = document.createElement('b'); who.textContent = nm(m.from);
     who.onclick = ev => { if (chat.kind==='group' && m.from!==me) { ev.stopPropagation(); $('msgIn').value += '@'+m.from+' '; $('msgIn').focus(); } };
     const t = document.createElement('time'); t.textContent = m.ts ? dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '…';
     const vipA = isVip(m.from); if (vipA) { who.classList.add('vipname'); el.classList.add('vipmsg'); }
@@ -1735,7 +1743,8 @@ function render(){
     if (m.fx && !gone) el.append(h('span', {class:'fxtag', text:' ✨ ' + m.fx, title:'Play again', onclick: ev => { ev.stopPropagation(); playFx(m.fx); }}));
     if (m.reply) {
       const q = document.createElement('div'); q.className = 'quote';
-      const qn = document.createElement('span'), qt = document.createElement('span'); qn.textContent = m.reply.name; qt.textContent = msgDeleted(m.reply.id) ? 'message deleted' : m.reply.text;
+      const qd = lastDocs.find(x => x.id === m.reply.id), qm = qd && qd.data();
+      const qn = document.createElement('span'), qt = document.createElement('span'); qn.textContent = qm ? nm(qm.from) : 'Earlier message'; qt.textContent = !qm ? '…' : qm.deleted ? 'message deleted' : String(qm.text || '').slice(0, 80);
       q.append(qn, qt); q.onclick = ev => { ev.stopPropagation(); jumpTo(m.reply.id); }; el.append(q);
     }
     const tx = document.createElement('div'); tx.className = 'txt';
@@ -1773,7 +1782,7 @@ function render(){
         if (canOwn) { a.append(mk(icon('edit'), 'Edit', () => startEdit(d, m))); a.append(mk(icon('unsend'), 'Unsend', () => unsend(d, m))); }
       }
       if (can('pin') || can('unsent')) {
-        if (can('pin')) a.append(mk(icon('pin'), 'Pin message', () => setSet({pin:{id:d.id, name:m.name || m.from, text:String(m.text).slice(0, 100)}}, 'pin', nm(m.from) + ': ' + String(m.text).slice(0, 60))));
+        if (can('pin')) a.append(mk(icon('pin'), 'Pin message', () => setSet({pin:{id:d.id, name:nm(m.from), text:String(m.text).slice(0, 100)}}, 'pin', nm(m.from) + ': ' + String(m.text).slice(0, 60))));
         if (can('unsent') && m.history && m.history.length) a.append(mk(icon('hist'), 'Edit history', () => showHistory(m)));
       }
     } else if (can('unsent')) a.append(mk(icon('view'), 'View original', () => showOriginal(d, m)));
@@ -1830,9 +1839,9 @@ async function send(){
   const data = {from:me, name:nm(me), text, ts:serverTimestamp(), ...expField()}; if (r) data.reply = r; if (fx) data.fx = fx; if (st) data.st = st; if (toyKind) data.toy = toyKind;
   try {
     const key = readId(), b = writeBatch(db);
-    b.set(doc(colRef()), data);
+    const mref = doc(colRef()); b.set(mref, data);
     if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});   // proves slow-mode timing to the rules
-    await b.commit(); pingWorker(c, text); addXp(3);
+    await b.commit(); pingWorker(c, text, mref.id); addXp(3);
   } catch (e) { if (!$('msgIn').value) $('msgIn').value = raw; toast(e.code === 'permission-denied' ? 'Blocked: chat locked, you are muted, slow mode is on, or the effect is not allowed' : 'Send failed: ' + e.code); }
 }
 $('sendBtn').onclick = send;
@@ -1873,9 +1882,9 @@ async function sendImage(file){
     $('msgIn').value = ''; localStorage.removeItem(draftKey(readId())); clearCompose();
     const data = {from:me, name:nm(me), text, img:id, ts:serverTimestamp(), ...expField()}; if (r) data.reply = r;
     const key = readId(), b = writeBatch(db);
-    b.set(doc(colRef()), data);
+    const mref = doc(colRef()); b.set(mref, data);
     if ((settings.slow | 0) > 0) b.set(doc(db,'lastmsg', key + '__' + me), {t:serverTimestamp()});
-    await b.commit(); pingWorker(c, caption || '📷 Photo'); addXp(3); $('toast').style.display = 'none';
+    await b.commit(); pingWorker(c, caption || '📷 Photo', mref.id); addXp(3); $('toast').style.display = 'none';
   } catch (e) { toast(/img not set up/.test(e.message) ? 'Photo storage is not set up yet' : 'Photo failed: ' + (e.code || e.message)); }
 }
 $('imgBtn').onclick = () => $('imgFile').click();
@@ -1954,7 +1963,7 @@ function showWait(kind, who, why){
 }
 // is this person allowed in? (approved list, or an existing member profile)
 async function memberGate(u){
-  try { const a = await getDoc(doc(db,'approved',u)); if (a.exists()) { approvedName = (a.data() || {}).name || ''; return {ok:true}; } } catch {}
+  try { const a = await getDoc(doc(db,'approved',u)); if (a.exists() && !(a.data() || {}).legacy) { approvedName = (a.data() || {}).name || ''; return {ok:true}; } } catch {}
   try { const x = await getDoc(doc(db,'users',u)); if (x.exists()) return {ok:true}; } catch {}
   let p = null; try { const d = await getDoc(doc(db,'pending',u)); if (d.exists()) p = d.data(); } catch {}
   if (!p) { try { await setDoc(doc(db,'pending',u), {name:u, email:auth.currentUser.email.toLowerCase(), status:'pending', at:serverTimestamp()}); p = {name:u, status:'pending'}; } catch {} }
@@ -1966,6 +1975,8 @@ $('signupForm').onsubmit = async e => {
   e.preventDefault(); const er = $('suerr'); er.textContent = '';
   const u = $('su_user').value.trim().toLowerCase(), dn = ($('su_name').value.trim() || u).slice(0, 24), pw = $('su_pass').value;
   if (!/^[a-z0-9][a-z0-9._-]{2,19}$/.test(u)) return er.textContent = 'Username: 3–20 letters, numbers, dot, dash or underscore';
+  if (u.includes('__')) return er.textContent = 'Username cannot contain two underscores in a row';
+  if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,23}$/.test(dn)) return er.textContent = 'Display name: letters, numbers, spaces and . _ - only';
   if (NAMES[u] || EMAILS[u] || ['admin', 'system', 'automod'].includes(u)) return er.textContent = 'That username is taken';
   if (pw.length < 6) return er.textContent = 'Password needs at least 6 characters';
   signingUp = true; const email = u + '@' + EMAIL_DOMAIN;
@@ -1979,17 +1990,6 @@ $('signupForm').onsubmit = async e => {
     er.textContent = x.code === 'auth/email-already-in-use' ? 'That username is taken' : x.code === 'auth/weak-password' ? 'Password needs at least 6 characters' : 'Sign-up failed: ' + (x.code || x.message);
   }
 };
-// admin: everybody who was here before is approved automatically (once), so only NEW people ever wait
-async function seedApproved(){
-  try {
-    const [a, u] = await Promise.all([getDocs(collection(db,'approved')), getDocs(collection(db,'users'))]);
-    const have = new Set(a.docs.map(d => d.id)), want = new Set([...Object.keys(NAMES), ...u.docs.map(d => d.id)]); want.delete('admin');
-    const miss = [...want].filter(x => !have.has(x)); if (!miss.length) return;
-    const bt = writeBatch(db);
-    miss.slice(0, 400).forEach(x => bt.set(doc(db,'approved',x), {name: NAMES[x] || ((u.docs.find(d => d.id === x) || {data: () => ({})}).data().name) || x, email: EMAILS[x] || (x + '@' + EMAIL_DOMAIN), legacy:true, by:'system', at:Date.now()}));
-    await bt.commit();
-  } catch {}
-}
 // admin: join requests panel
 function drawReqBadge(){
   const n = Object.values(pendingMap).filter(p => p.status !== 'declined').length, b = $('reqBadge');
@@ -2008,7 +2008,7 @@ function drawRequests(){
     const btns = declined
       ? h('div', {class:'row'}, h('button', {text:'✔ Accept anyway', onclick: () => acceptReq(u)}), h('button', {class:'btn-clear', text:'🗑 Delete login', onclick: () => deleteReq(u)}))
       : h('div', {class:'row'}, h('button', {text:'✔ Accept', onclick: () => acceptReq(u)}), why, h('button', {class:'btn-clear', text:'✖ Decline', onclick: () => declineReq(u, why.value)}));
-    return h('div', {class:'rqrow'}, avFrom(u, null, 40, false), h('div', {class:'info'}, h('div', {}, h('b', {text:p.name || u}), declined ? h('span', {class:'tag red', text:'declined'}) : h('span', {class:'tag gold', text:'waiting'})),
+    return h('div', {class:'rqrow'}, avFrom(u, null, 40, false), h('div', {class:'info'}, h('div', {}, h('b', {text:p.name || u}), declined ? h('span', {class:'tag red', text:'declined'}) : h('span', {class:'tag gold', text:'waiting'}), NAMES[u] ? h('span', {class:'tag red', text:'⚠ reserved name: make sure it is really them'}) : ''),
       h('div', {class:'hint', text:'@' + u + ' · asked ' + when(p) + (declined && p.reason ? ' · reason: ' + p.reason : '')}), btns));
   };
   if (wait.length) b.append(h('div', {class:'sec'}, h('h4', {text:'Waiting for you (' + wait.length + ')'}), ...wait.map(x => row(x, false))));
@@ -2036,6 +2036,20 @@ async function deleteReq(u){
   } catch { toast('Could not reach the worker'); }
 }
 $('reqBtn').onclick = showRequests;
+
+// admin: delete a whole member (login, profile, VIP role, ban, push tokens). Their old messages stay; the username can be used again
+async function deleteAccount(u){
+  if (!isAdmin || u === 'admin' || u === me) return;
+  const t = prompt('DELETE @' + u + ' (' + nm(u) + ') for good?\n\nTheir login, profile, VIP role and ban are removed. Old messages stay in the chat. They can sign up again later (you must accept them again).\n\nType the username to confirm:', '');
+  if (t === null) return; if (t.trim().toLowerCase() !== u) return toast('Username did not match: nothing deleted');
+  try {
+    const name = nm(u); await setDoc(doc(db,'control','logout'), {target:u, at:Date.now()}).catch(() => {});   // throw them out right now
+    const idToken = await auth.currentUser.getIdToken();
+    const r = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'deleteaccount', target:u})});
+    if (!r.ok) return toast('Could not delete: ' + (await r.text()).slice(0, 80) + ' (is worker.js updated?)');
+    logAudit('delete-user', name + ' (@' + u + ')'); toast('🗑 Deleted ' + name);
+  } catch { toast('Could not reach the worker'); }
+}
 
 /* ---------- admin menu (grouped), force update, auto-moderation, broadcast ---------- */
 const closeAdminMenu = () => { $('adminBar').classList.remove('open'); $('adminMenuBtn').classList.remove('on'); };
@@ -2070,7 +2084,7 @@ $('bcBtn').onclick = () => {
     go.disabled = true; let n = 0;
     for (const u of people) {
       const id = [me, u].sort().join('__');
-      try { await addDoc(collection(db,'dms',id,'messages'), {from:me, name:nm(me), text:'📢 ' + t, ts:serverTimestamp(), ...(bn.checked ? {st:'banner'} : {})}); pingWorker({kind:'dm', id}, '📢 ' + t); n++; go.textContent = 'Sent ' + n + ' / ' + people.length; }
+      try { const bref = await addDoc(collection(db,'dms',id,'messages'), {from:me, name:nm(me), text:'📢 ' + t, ts:serverTimestamp(), ...(bn.checked ? {st:'banner'} : {})}); pingWorker({kind:'dm', id}, '📢 ' + t, bref.id); n++; go.textContent = 'Sent ' + n + ' / ' + people.length; }
       catch {}
     }
     logAudit('broadcast-dm', n + ' people: ' + t.slice(0, 80)); toast('Sent to ' + n + ' people'); closeModal();
@@ -2303,7 +2317,7 @@ async function deleteUserMsgs(u){
 async function exportChat(){
   try {
     const s = await getDocs(query(colRef(), orderBy('ts','asc')));
-    const lines = s.docs.map(d => { const m = d.data(); return '[' + (m.ts ? m.ts.toDate().toLocaleString() : '?') + '] ' + (m.name || m.from) + (m.edited ? ' (edited)' : '') + ': ' + (m.deleted ? '[message deleted]' : m.text); });
+    const lines = s.docs.map(d => { const m = d.data(); return '[' + (m.ts ? m.ts.toDate().toLocaleString() : '?') + '] ' + nm(m.from) + (m.edited ? ' (edited)' : '') + ': ' + (m.deleted ? '[message deleted]' : m.text); });
     const a = h('a', {href:URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain'})), download:'chat-' + chat.label.replace(/[^\w]+/g, '_') + '.txt'});
     document.body.append(a); a.click(); a.remove(); logAudit('export', lines.length + ' messages'); toast('Exported ' + lines.length + ' messages');
   } catch (e) { toast('Export failed: ' + e.code); }
@@ -2439,10 +2453,12 @@ async function startCall(){
   try { await setupPC(); } catch { toast('Allow the microphone to make calls'); return endCall(false, false); }
   if (callRef !== ref) return;
   const offer = await pc.createOffer();
-  await setDoc(ref, {from:me, to:callPeer, status:'ringing', ts:serverTimestamp(), offer:{type:offer.type, sdp:offer.sdp}});  // before candidates start
+  try { const cb = writeBatch(db); cb.set(ref, {from:me, to:callPeer, status:'ringing', ts:serverTimestamp(), offer:{type:offer.type, sdp:offer.sdp}});  // before candidates start
+    cb.set(doc(db,'lastcall',me), {t:serverTimestamp()}); await cb.commit(); }
+  catch { toast('Could not start the call. Wait a few seconds and try again.'); return endCall(false, false); }
   if (callRef !== ref) return;
   await pc.setLocalDescription(offer);
-  pingWorker({kind:'call', id:dmId}, '');
+  pingWorker({kind:'call', id:dmId}, '', ref.id);
   watchCandidates('calleeCandidates'); watchCallState();
   callTimeout = setTimeout(() => { if (callRef === ref && !callStart) { toast('No answer'); endCall(true); } }, 45000);
 }
@@ -2494,7 +2510,9 @@ try { messaging = getMessaging(app); } catch {}
 async function registerPush(){
   const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
   const token = await getToken(messaging, {vapidKey:VAPID_KEY, serviceWorkerRegistration:reg});
-  await setDoc(doc(db,'tokens',me), {tokens:arrayUnion(token)}, {merge:true});
+  const old = await getDoc(doc(db,'tokens',me)).catch(() => null), list = (old && old.exists() && old.data().tokens) || [];
+  if (list.length >= 12) await setDoc(doc(db,'tokens',me), {tokens:[...list.slice(-8).filter(x => x !== token), token]});   // keep the list short (the rules cap it)
+  else await setDoc(doc(db,'tokens',me), {tokens:arrayUnion(token)}, {merge:true});
   localStorage.setItem('fcmToken', token);
 }
 async function autoNotif(){
