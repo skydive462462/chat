@@ -253,12 +253,25 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 #waitCard .wi{font-size:48px;display:inline-block;animation:waitFlip 2.4s ease-in-out infinite}
 #waitCard h2{margin:6px 0 8px;font-size:21px;letter-spacing:1.5px;color:#ffc107;text-transform:uppercase;text-shadow:0 0 14px rgba(255,193,7,.6)}
 #waitCard p{margin:5px 0;color:var(--text);font-size:14px;line-height:1.4}
+#waitCard.approved{border-color:#00ffcc;background:linear-gradient(135deg,rgba(0,255,204,.18),rgba(0,212,255,.14));animation:none;box-shadow:0 0 40px rgba(0,255,204,.5)}#waitCard.approved h2{color:#00ffcc;text-shadow:0 0 14px rgba(0,255,204,.6)}#waitCard.approved .wi{animation:none}
 #waitCard.declined{border-color:#ff4b2b;background:linear-gradient(135deg,rgba(255,75,43,.22),rgba(255,0,100,.16));animation:declPulse 1.6s ease-in-out infinite}#waitCard.declined h2{color:#ff6b4b;text-shadow:0 0 14px rgba(255,75,43,.6)}
 @keyframes waitPulse{0%,100%{box-shadow:0 0 22px rgba(255,193,7,.35)}50%{box-shadow:0 0 60px rgba(255,193,7,.85)}}
 @keyframes declPulse{0%,100%{box-shadow:0 0 22px rgba(255,75,43,.4)}50%{box-shadow:0 0 60px rgba(255,75,43,.9)}}
 @keyframes waitFlip{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
 .nbadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff1744;color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(255,23,68,.8)}
 #adminMenuBtn{position:relative}#adminMenuBtn.alert{animation:declPulse 1.4s infinite}
+/* friends */
+#friendBar{padding:10px 10px 0}
+#mkFriendBtn{width:100%;padding:11px 14px;font-size:12px;letter-spacing:1.2px;font-weight:900;border:none;background:linear-gradient(135deg,var(--grad-1),var(--grad-3));color:var(--on-acc);animation:mkGlow 2.4s infinite}
+@keyframes mkGlow{0%,100%{box-shadow:0 0 10px rgba(var(--g1-rgb),.35)}50%{box-shadow:0 0 26px rgba(var(--g1-rgb),.9)}}
+#frBtn{position:relative}#frBtn.alert{animation:frPulse 1.3s infinite;border-color:var(--neon-green)}
+@keyframes frPulse{0%,100%{box-shadow:0 0 12px rgba(var(--ng-rgb),.35)}50%{box-shadow:0 0 38px rgba(var(--ng-rgb),1)}}
+.sechd{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:6px 4px 0;font-weight:800}
+.mem.pinned{border-left:3px solid var(--neon-green)}.mem.pin-vip{border-left-color:#ffd700}.mem.pin-admin{border-left-color:#ff4b2b}
+.pinic{margin-right:6px;font-size:12px}
+.urow.frhot{border-color:var(--neon-green);animation:frPulse 1.6s infinite;border-radius:14px}
+.chip.hot{border-color:#ff1744;animation:frPulse 1.3s infinite}
+@media(max-width:760px){#friendBar{padding:6px 8px 0}#mkFriendBtn{padding:8px 12px;font-size:11px}.sechd,.pinic{display:none}}
 .rqrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--neon-border)}.rqrow .info{flex:1;min-width:0;font-size:13px}.rqrow .row{margin-top:8px}
 </style>
 </head>
@@ -292,6 +305,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <span id="whoami"></span>
       <button id="musicBtn" class="btn-back hbtn" title="Music">🎵<span class="lbl"> Music</span></button>
       <button id="ytBtn" class="btn-back hbtn" title="YouTube">▶<span class="lbl"> YouTube</span></button>
+      <button id="frBtn" class="btn-back hbtn" title="Friends: requests, unfriend">👥<span class="lbl"> Friends</span><span id="frBadge" class="nbadge"></span></button>
       <button id="starsBtn" class="btn-back hbtn" title="Saved messages">⭐<span class="lbl"> Saved</span></button>
       <button id="setBtn" class="btn-back hbtn" title="Settings">⚙<span class="lbl"> Settings</span></button>
       <button id="adminMenuBtn" class="hbtn adm" style="display:none" title="Admin menu">🛡<span class="lbl"> Admin</span><span id="reqBadge" class="nbadge"></span></button>
@@ -325,6 +339,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
   <div class="container">
     <div class="panel">
       <div class="panel-header">Members <div class="dot"></div></div>
+      <div id="friendBar"><button id="mkFriendBtn">🤝 MAKE A FRIEND</button></div>
       <div id="members"></div>
     </div>
     <div class="panel">
@@ -441,6 +456,8 @@ let starred = new Map(), newBelow = 0, lastRenderedId = '', pendingJump = '', su
 const EDIT_MS = 15 * 60 * 1000;
 const unreadWatch = new Map(), playedFx = new Set();
 let userDocs = {}, rolesMap = {}, bansMap = {}, settingsTab = 'profile';
+let authAccts = null, authLoading = false, authErr = '';
+let friendSet = new Set(), fIn = {}, fOut = {}, frFirst = {in:true, ships:true}, frTab = 'friends', mkQ = '', mkFill = null;
 const revealed = new Set();
 const isVip = u => !!(rolesMap[u] && rolesMap[u].vip);
 const hasPerm = p => !!(rolesMap[me] && rolesMap[me].vip && (rolesMap[me].perms || []).includes(p));
@@ -587,17 +604,21 @@ async function logout(){
 
 onAuthStateChanged(auth, async user => {
   if (signingUp) return;                                  // the sign-up form is still busy creating the request
+  stopWaiting();
   if (callRef || pc) endCall(true, false);
   unsubs.forEach(f => f()); unsubs = []; if (unsubChat) unsubChat();
   dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic(); resetYt();
   if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) { unsubSet(); unsubSet = null; } if (unsubTyping) { unsubTyping(); unsubTyping = null; }
-  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; pendingMap = {}; pendFirst = true; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
+  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); authAccts = null; friendReset(); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; pendingMap = {}; pendFirst = true; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
   me = user.email.split('@')[0].toLowerCase();
   isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
   if (!isAdmin) {                                          // not accepted yet (or declined)? stay on the login page with a big message
     const g = await memberGate(me);
-    if (!g.ok) { me = ''; try { await signOut(auth); } catch {} showWait(g.declined ? 'declined' : 'pending', g.name, g.reason); return; }
+    if (!g.ok) {
+      if (g.declined) { me = ''; try { await signOut(auth); } catch {} showWait('declined', g.name, g.reason); return; }
+      const w = me; me = ''; showWaitLive(w, g.name); return;                     // pending: stay here, enter automatically once accepted
+    }
   }
   $('waitCard').style.display = 'none';
   try { const bd = await getDoc(doc(db,'bans',me)), bx = bd.exists() ? bd.data() : null;
@@ -641,6 +662,7 @@ onAuthStateChanged(auth, async user => {
     if (!cur) return;                                   // first time on this device: nothing to reload
     toast('🔄 New version: reloading…'); setTimeout(() => location.replace(location.pathname + '?u=' + d.v), 1200);
   }, () => {}));
+  unsubs.push(startFriendWatch());
   if (isAdmin) {
     unsubs.push(onSnapshot(collection(db,'pending'), s => {
       if (!pendFirst) s.docChanges().forEach(c => { if (c.type === 'added' && c.doc.data().status === 'pending') { toast('🔔 New join request: ' + (c.doc.data().name || c.doc.id)); ding(true); } });
@@ -694,11 +716,19 @@ function drawMembers(){
     if (kickUser && adm()) { const k = document.createElement('button'); k.className='kick'; k.textContent='Kick';
       k.onclick = ev => { ev.stopPropagation(); kickOne(kickUser); };
       el.append(k); }
-    el.onclick = fn; box.append(el);
+    el.onclick = fn; box.append(el); return el;
   };
   add('# Group chat', '', chat.kind==='group', () => openChat('group','','Group chat'), null, false, unread.group);
-  list.forEach(u => { const id = [me,u].sort().join('__');
-    add(nm(u), '@'+u, chat.kind==='dm' && chat.id===id, () => openChat('dm', id, 'Private · '+nm(u)), u, isOnline(u), unread[id], u); });
+  const kindOf = u => u === 'admin' ? 'admin' : isVip(u) ? 'vip' : friendSet.has(u) ? 'friend' : '';
+  const rank = { admin:0, vip:1, friend:2 }, icon = { admin:'🛡', vip:'👑', friend:'🤝' };
+  const addDM = u => { const id = [me,u].sort().join('__'), k = kindOf(u);
+    const el = add(nm(u), '@'+u, chat.kind==='dm' && chat.id===id, () => openChat('dm', id, 'Private · '+nm(u)), u, isOnline(u), unread[id], u);
+    if (k) { el.classList.add('pinned', 'pin-' + k); el.firstChild.prepend(h('span', {class:'pinic', text:icon[k], title:k === 'friend' ? 'Friend' : k === 'vip' ? 'VIP (pinned for everyone)' : 'Admin (pinned for everyone)'})); } };
+  const pinned = list.filter(kindOf).sort((a, z) => rank[kindOf(a)] - rank[kindOf(z)] || a.localeCompare(z)), rest = list.filter(u => !kindOf(u));
+  if (pinned.length) box.append(h('div', {class:'sechd', text:'📌 Pinned'}));
+  pinned.forEach(addDM);
+  if (rest.length) box.append(h('div', {class:'sechd', text:'💬 Everyone'}));
+  rest.forEach(addDM);
 }
 function kickOne(u){
   setDoc(doc(db,'control','logout'), {target:u, at:Date.now()}).then(() => { logAudit('kick', nm(u)); toast(nm(u) + ' logged out'); }).catch(e => toast('Failed: ' + e.code));
@@ -1179,10 +1209,31 @@ function drawLook(b){
 }
 
 /* ----- admin: users profiles tab ----- */
+async function loadAuthAccts(){
+  if (authLoading || !WORKER_URL || !auth.currentUser) return; authLoading = true; authErr = '';
+  try { const idToken = await auth.currentUser.getIdToken();
+    const r = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'listusers'})});
+    if (!r.ok) throw new Error((await r.text()).slice(0, 60)); authAccts = await r.json();
+  } catch (e) { authAccts = []; authErr = 'Could not load every account (' + e.message + '). Is worker.js updated?'; }
+  authLoading = false; if (modalKind === 'settings' && settingsTab === 'users') drawSettings();
+}
 function drawUsers(b){
-  const users = [...new Set([...Object.keys(NAMES), ...profiles])].sort();
-  b.append(h('p', {class:'hint', text:'Every action here is written to the Logs panel. Only the admin account can Ban, Kick, make VIPs and force icons.'}));
+  if (authAccts === null && !authLoading && realAdmin()) loadAuthAccts();
+  const am = {}; (authAccts || []).forEach(a => { am[a.u] = a; });
+  const users = [...new Set([...Object.keys(NAMES), ...profiles, ...(authAccts || []).map(a => a.u)])].sort();
+  b.append(h('p', {class:'hint', text:'Every action here is written to the Logs panel. Only the admin account can Ban, Kick, make VIPs and force icons.'}),
+    h('div', {class:'row', style:'margin-bottom:8px;align-items:center'}, h('span', {class:'hint', style:'flex:1', text: authErr || (authAccts && authAccts.length ? '📋 ' + users.length + ' accounts: everyone that exists in Firebase' : '⏳ Loading every account…')}),
+      h('button', {class:'btn-back', text:'🔄 Refresh', onclick: () => { authAccts = null; drawSettings(); }})));
   users.forEach(u => {
+    if (!userDocs[u] && !NAMES[u] && u !== 'admin') {         // has a login but never opened the chat (no profile yet)
+      const a = am[u] || {}, pr = pendingMap[u], when = t => t ? new Date(t).toLocaleString([], {month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—';
+      const st = pr ? (pr.status === 'declined' ? ['red', '⛔ declined'] : ['gold', '⏳ waiting for approval']) : ['', 'approved · not entered yet'];
+      b.append(h('div', {class:'urow'}, avEl(u, 44), h('div', {class:'info'},
+        h('div', {}, h('b', {text:(pr && pr.name) || u}), ' ', h('span', {class:'tag ' + st[0], text:st[1]}), a.disabled ? h('span', {class:'tag red', text:'login disabled'}) : ''),
+        h('div', {class:'hint', text:'@' + u + ' · never logged in · created ' + when(a.created)}),
+        h('div', {class:'btns'}, pr ? h('button', {class:'btn-back', text:'🔔 Open requests', onclick: showRequests}) : '', h('button', {class:'btn-clear', text:'🗑 Delete user', onclick: () => deleteAccount(u)})))));
+      return;
+    }
     const d = userDocs[u] || {}, vip = isVip(u), banned = banActive(u), self = u === me, p = presence[u], is = u === 'admin';
     const stat = isOnline(u) ? '🟢 online' : (p && p.t ? 'last seen ' + ago(p.t) : 'never seen');
     const detail = h('div', {class:'hint', text:'@' + u + ' · ' + stat});
@@ -1955,11 +2006,32 @@ $('monBtn').onclick = () => {
 
 /* ---------- sign-up with admin approval ---------- */
 let signingUp = false, approvedName = '', pendingMap = {}, pendFirst = true;
-function showWait(kind, who, why){
-  const c = $('waitCard'), dec = kind === 'declined'; c.className = dec ? 'declined' : ''; c.style.display = 'block'; c.innerHTML = '';
-  c.append(h('div', {class:'wi', text: dec ? '⛔' : '⏳'}), h('h2', {text: dec ? 'Request declined' : 'Waiting for admin’s approval'}),
-    h('p', {text: dec ? (why ? 'Reason: ' + why : 'The admin did not accept this request.') : 'Hi ' + who + '! Your account is created, but you cannot enter the chat until the admin accepts you.'}),
-    dec ? '' : h('p', {text:'Nothing else to do. Come back and log in again later.'}));
+function showWait(kind, who, why, live){
+  const c = $('waitCard'), dec = kind === 'declined', ok = kind === 'approved'; c.className = dec ? 'declined' : ok ? 'approved' : ''; c.style.display = 'block'; c.innerHTML = '';
+  c.append(h('div', {class:'wi', text: dec ? '⛔' : ok ? '🎉' : '⏳'}), h('h2', {text: dec ? 'Request declined' : ok ? 'Approved!' : 'Waiting for admin’s approval'}),
+    h('p', {text: dec ? (why ? 'Reason: ' + why : 'The admin did not accept this request.') : ok ? 'Welcome, ' + who + '! Entering the chat…' : 'Hi ' + who + '! Your account is created, but you cannot enter the chat until the admin accepts you.'}),
+    dec || ok ? '' : h('p', {text: live ? 'Stay on this page: the moment the admin accepts you, you enter the chat automatically.' : 'Nothing else to do. Come back and log in again later.'}),
+    live && !ok ? h('button', {type:'button', class:'btn-back', style:'margin-top:10px', text:'← Back to log in', onclick: backFromWait}) : '');
+}
+// waiting for the admin: the person stays signed in and watches their own request live
+let waitUnsubs = [];
+const stopWaiting = () => { waitUnsubs.forEach(f => f()); waitUnsubs = []; };
+function showLoginAgain(){ $('app').style.display = 'none'; $('login').style.display = 'flex'; $('signupForm').style.display = 'none'; $('loginForm').style.display = 'flex'; }
+async function backFromWait(){ stopWaiting(); try { await signOut(auth); } catch {} $('waitCard').style.display = 'none'; showLoginAgain(); }
+function showWaitLive(u, name){
+  stopWaiting(); $('app').style.display = 'none'; $('login').style.display = 'flex'; $('loginForm').style.display = 'none'; $('signupForm').style.display = 'none';
+  showWait('pending', name, '', true);
+  let done = false;
+  const goIn = () => { if (done) return; done = true; stopWaiting(); showWait('approved', name); setTimeout(() => location.reload(), 900); };   // reload = the normal login path, now accepted
+  const leave = async (kind, why) => { if (done) return; done = true; stopWaiting(); try { await signOut(auth); } catch {} showLoginAgain(); showWait(kind, name, why); };
+  waitUnsubs.push(onSnapshot(doc(db,'approved',u), s => { if (s.exists() && !(s.data() || {}).legacy) goIn(); }, () => {}));
+  waitUnsubs.push(onSnapshot(doc(db,'pending',u), async s => {
+    if (done) return;
+    const d = s.exists() ? s.data() : null;
+    if (d && d.status === 'declined') return leave('declined', d.reason);
+    if (!d) { try { const a = await getDoc(doc(db,'approved',u)); if (a.exists() && !(a.data() || {}).legacy) return goIn(); } catch {}
+      await leave('declined', 'The admin removed this request.'); }
+  }, () => {}));
 }
 // is this person allowed in? (approved list, or an existing member profile)
 async function memberGate(u){
@@ -1983,8 +2055,7 @@ $('signupForm').onsubmit = async e => {
   try {
     await createUserWithEmailAndPassword(auth, email, pw);
     await setDoc(doc(db,'pending',u), {name:dn, email, status:'pending', at:serverTimestamp()});
-    await signOut(auth); signingUp = false;
-    $('signupForm').reset(); $('signupForm').style.display = 'none'; $('loginForm').style.display = 'flex'; showWait('pending', dn);
+    signingUp = false; $('signupForm').reset(); showWaitLive(u, dn);               // stay signed in: the page enters the chat by itself when the admin accepts
   } catch (x) {
     signingUp = false; try { await signOut(auth); } catch {}
     er.textContent = x.code === 'auth/email-already-in-use' ? 'That username is taken' : x.code === 'auth/weak-password' ? 'Password needs at least 6 characters' : 'Sign-up failed: ' + (x.code || x.message);
@@ -2037,6 +2108,106 @@ async function deleteReq(u){
 }
 $('reqBtn').onclick = showRequests;
 
+/* ---------- friends: request -> accept -> both pinned; admin + VIPs are pinned for everybody ---------- */
+const pairId = (a, b) => [a, b].sort().join('__');
+const allUsers = () => [...new Set([...Object.keys(NAMES), ...profiles])].filter(u => u && u !== me);
+const frBlock = () => { if (viewAs) { toast('👁 Preview mode: nothing is sent'); return true; } return false; };
+function friendReset(){ friendSet = new Set(); fIn = {}; fOut = {}; frFirst = {in:true, ships:true}; try { drawFriendBadge(); } catch {} }
+function drawFriendBadge(){
+  const n = Object.keys(fIn).length, b = $('frBadge'); if (!b) return;
+  b.textContent = n; b.style.display = n ? 'flex' : 'none'; $('frBtn').classList.toggle('alert', n > 0);
+}
+function redrawFriendModal(){ if (modalKind === 'friends') drawFriends(); else if (modalKind === 'mkfriend' && mkFill) mkFill(); }
+function startFriendWatch(){
+  frFirst = {in:true, ships:true};
+  const u1 = onSnapshot(query(collection(db,'friendreqs'), where('to','==',me)), s => {
+    if (!frFirst.in) s.docChanges().forEach(c => { if (c.type === 'added') { toast('🤝 ' + nm(c.doc.data().from) + ' sent you a friend request! Open 👥 Friends'); ding(true); } });
+    else if (s.size) toast('🤝 You have ' + s.size + ' friend request' + (s.size > 1 ? 's' : '') + ' waiting. Open 👥 Friends');
+    frFirst.in = false; fIn = {}; s.docs.forEach(d => { fIn[d.data().from] = d.data(); }); drawFriendBadge(); redrawFriendModal();
+  }, () => {});
+  const u2 = onSnapshot(query(collection(db,'friendreqs'), where('from','==',me)), s => {
+    fOut = {}; s.docs.forEach(d => { fOut[d.data().to] = d.data(); }); redrawFriendModal();
+  }, () => {});
+  const u3 = onSnapshot(query(collection(db,'friendships'), where('users','array-contains',me)), s => {
+    const prev = friendSet; friendSet = new Set();
+    s.docs.forEach(d => (d.data().users || []).forEach(u => { if (u !== me) friendSet.add(u); }));
+    if (!frFirst.ships) friendSet.forEach(u => { if (!prev.has(u)) { toast('🎉 You and ' + nm(u) + ' are friends now! Their chat is pinned.'); ding(true); } });
+    frFirst.ships = false; drawMembers(); redrawFriendModal();
+  }, () => {});
+  return () => { u1(); u2(); u3(); };
+}
+function pingFriend(to){
+  if (!WORKER_URL) return;
+  (async () => { try { const idToken = await auth.currentUser.getIdToken();
+    fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, kind:'friend', chat:to})}).catch(() => {}); } catch {} })();
+}
+async function sendFriendReq(u){
+  if (frBlock() || u === me || friendSet.has(u) || fOut[u]) return;
+  if (fIn[u]) return acceptFriend(u);
+  try { await setDoc(doc(db,'friendreqs', me + '__' + u), {from:me, to:u, ts:serverTimestamp()}); toast('🤝 Request sent to ' + nm(u)); pingFriend(u); }
+  catch (e) { toast(e.code === 'permission-denied' ? 'Could not send the request' : 'Failed: ' + e.code); }
+}
+async function acceptFriend(u){
+  if (frBlock() || !fIn[u]) return;
+  try { const b = writeBatch(db); b.set(doc(db,'friendships', pairId(me, u)), {users:[me, u].sort(), ts:serverTimestamp()}); b.delete(doc(db,'friendreqs', u + '__' + me)); await b.commit(); }
+  catch (e) { toast('Failed: ' + e.code); }
+}
+const declineFriend = u => frBlock() || deleteDoc(doc(db,'friendreqs', u + '__' + me)).catch(e => toast('Failed: ' + e.code));
+const cancelFriend = u => frBlock() || deleteDoc(doc(db,'friendreqs', me + '__' + u)).catch(e => toast('Failed: ' + e.code));
+function unfriend(u){
+  if (frBlock() || !confirm('Unfriend ' + nm(u) + '?\nTheir chat is unpinned (messages stay). You can send a new request later.')) return;
+  deleteDoc(doc(db,'friendships', pairId(me, u))).then(() => toast('💔 Unfriended ' + nm(u))).catch(e => toast('Failed: ' + e.code));
+}
+const fbt = (t, fn, cls) => h('button', {class:cls || 'btn-back', text:t, onclick:fn});
+function frRow(u, hot, btns){
+  const st = isOnline(u) ? '🟢 online' : (presence[u] && presence[u].t ? 'last seen ' + ago(presence[u].t) : 'offline');
+  return h('div', {class:'urow' + (hot ? ' frhot' : '')}, avEl(u, 44), h('div', {class:'info'},
+    h('div', {}, h('b', {class:isVip(u) ? 'vipname' : '', text:nm(u)}), ' ', ...nameChips(u)),
+    h('div', {class:'hint', text:'@' + u + ' · ' + st}), h('div', {class:'btns'}, ...btns)));
+}
+function showFriends(tab){ frTab = tab || (Object.keys(fIn).length ? 'in' : 'friends'); openModal('👥 Friends', 'friends'); drawFriends(); }
+function drawFriends(){
+  const b = $('mBody'); b.innerHTML = '';
+  const nIn = Object.keys(fIn).length, nOut = Object.keys(fOut).length;
+  b.append(h('div', {class:'chips'}, ...[['friends', '👥 My friends (' + friendSet.size + ')'], ['in', '📥 Incoming' + (nIn ? ' (' + nIn + ')' : '')], ['out', '📤 Sent (' + nOut + ')']].map(([k, l]) =>
+    h('button', {class:'chip' + (frTab === k ? ' on' : '') + (k === 'in' && nIn && frTab !== 'in' ? ' hot' : ''), text:l, onclick: () => { frTab = k; drawFriends(); }}))),
+    h('div', {class:'row', style:'margin:10px 0'}, fbt('🤝 MAKE A FRIEND', () => showMkFriend())));
+  if (frTab === 'friends') {
+    const fl = [...friendSet].sort((a, z) => nm(a).localeCompare(nm(z)));
+    if (!fl.length) b.append(h('p', {class:'hint', text:'No friends yet. Press MAKE A FRIEND and send a request. When they accept, your private chats get pinned on the left.'}));
+    fl.forEach(u => b.append(frRow(u, false, [fbt('💬 Chat', () => { closeModal(); openChat('dm', pairId(me, u), 'Private · ' + nm(u)); }), fbt('💔 Unfriend', () => unfriend(u), 'btn-clear')])));
+    b.append(h('p', {class:'hint', text:'📌 The admin and VIPs are always pinned for everyone, so they never appear here.'}));
+  } else if (frTab === 'in') {
+    const il = Object.keys(fIn).sort((a, z) => nm(a).localeCompare(nm(z)));
+    if (!il.length) b.append(h('p', {class:'hint', text:'No incoming requests right now.'}));
+    il.forEach(u => b.append(frRow(u, true, [fbt('✅ Accept', () => acceptFriend(u)), fbt('✖ Decline', () => declineFriend(u), 'btn-clear')])));
+  } else {
+    const ol = Object.keys(fOut).sort((a, z) => nm(a).localeCompare(nm(z)));
+    if (!ol.length) b.append(h('p', {class:'hint', text:'You have no waiting requests.'}));
+    ol.forEach(u => b.append(frRow(u, false, [h('span', {class:'tag', text:'⏳ waiting'}), fbt('Cancel request', () => cancelFriend(u), 'btn-clear')])));
+  }
+}
+function showMkFriend(){ openModal('🤝 Make a friend', 'mkfriend'); drawMkFriend(); }
+function drawMkFriend(){
+  const b = $('mBody'); b.innerHTML = '';
+  const inp = h('input', {placeholder:'Search a name or @username…', value:mkQ, autocomplete:'off'}), list = h('div');
+  const status = u => u === 'admin' || isVip(u) ? [h('span', {class:'tag gold', text:'📌 pinned for everyone'})]
+    : friendSet.has(u) ? [h('span', {class:'tag', text:'✅ Friends'})]
+    : fIn[u] ? [fbt('✅ Accept', () => acceptFriend(u))]
+    : fOut[u] ? [h('span', {class:'tag', text:'⏳ Requested'}), fbt('Cancel', () => cancelFriend(u), 'btn-clear')]
+    : [fbt('➕ Add friend', () => sendFriendReq(u))];
+  const users = () => { const q = mkQ.trim().toLowerCase().replace(/^@/, '');
+    return allUsers().filter(u => !q || u.includes(q) || nm(u).toLowerCase().includes(q)).sort((a, z) => nm(a).localeCompare(nm(z))); };
+  mkFill = () => { list.innerHTML = ''; const us = users(); if (!us.length) list.append(h('p', {class:'hint', text:'Nobody found.'})); us.forEach(u => list.append(frRow(u, !!fIn[u], status(u)))); };
+  inp.oninput = () => { mkQ = inp.value; mkFill(); };
+  inp.onkeydown = e => { if (e.key !== 'Enter') return; const q = mkQ.trim().toLowerCase().replace(/^@/, ''); const hit = allUsers().find(u => u === q); if (hit && !(hit === 'admin' || isVip(hit))) sendFriendReq(hit); };
+  b.append(h('p', {class:'hint', text:'Everyone in the chat. Send a request: when they accept, you become friends and each other\u2019s private chat is pinned on the left. You can also type an exact username and press Enter.'}),
+    h('div', {class:'row'}, inp, fbt('👥 Friends', () => showFriends())), list);
+  mkFill();
+}
+$('frBtn').onclick = () => showFriends();
+$('mkFriendBtn').onclick = () => showMkFriend();
+
 // admin: delete a whole member (login, profile, VIP role, ban, push tokens). Their old messages stay; the username can be used again
 async function deleteAccount(u){
   if (!isAdmin || u === 'admin' || u === me) return;
@@ -2047,7 +2218,7 @@ async function deleteAccount(u){
     const idToken = await auth.currentUser.getIdToken();
     const r = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'deleteaccount', target:u})});
     if (!r.ok) return toast('Could not delete: ' + (await r.text()).slice(0, 80) + ' (is worker.js updated?)');
-    logAudit('delete-user', name + ' (@' + u + ')'); toast('🗑 Deleted ' + name);
+    logAudit('delete-user', name + ' (@' + u + ')'); toast('🗑 Deleted ' + name); authAccts = null; if (modalKind === 'settings' && settingsTab === 'users') drawSettings();
   } catch { toast('Could not reach the worker'); }
 }
 
