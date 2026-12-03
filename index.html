@@ -450,7 +450,7 @@ setPersistence(auth, browserLocalPersistence).catch(() => {});
 const $ = id => document.getElementById(id);
 const nm = u => NAMES[u] || (userDocs[u] && userDocs[u].name) || u;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let me = '', isAdmin = false, chat = {kind:'group', id:'', label:'Group chat'}, profiles = [], unsubs = [], unsubChat = null;
+let me = '', isAdmin = false, isSuper = false, realStaff = false, chat = {kind:'group', id:'', label:'Group chat'}, profiles = [], unsubs = [], unsubChat = null;
 const dmWatch = new Map();
 let starred = new Map(), newBelow = 0, lastRenderedId = '', pendingJump = '', sugItems = [], sugIdx = 0, dingCtx = null, lastDing = 0, curTheme = 'neon', typingData = {}, unsubTyping = null, lastTypingWrite = 0, unread = {}, lastReadOf = {}, settings = {}, unsubSet = null, modalKind = '', adminOn = true, lastDocs = [], readsData = {}, unsubReads = null, replyTo = null, editing = null, openMsg = null, justOpened = true, readTimer = 0, hbT = null, presence = {};
 const EDIT_MS = 15 * 60 * 1000;
@@ -460,9 +460,13 @@ let authAccts = null, authLoading = false, authErr = '';
 let friendSet = new Set(), fIn = {}, fOut = {}, frFirst = {in:true, ships:true}, frTab = 'friends', mkQ = '', mkFill = null;
 const revealed = new Set();
 const isVip = u => !!(rolesMap[u] && rolesMap[u].vip);
-const hasPerm = p => !!(rolesMap[me] && rolesMap[me].vip && (rolesMap[me].perms || []).includes(p));
+// roles: SUPER ADMIN = admin@sky.com (isSuper). ADMIN = promoted by the super admin (roles/{name}.admin). isAdmin = either of them.
+const isAdminUser = u => u === 'admin' || !!(rolesMap[u] && rolesMap[u].admin);
+// VIPs never get 'mute' or 'fxadmin' (admin-only effects/styles), even if an old role still lists them
+const hasPerm = p => !!(rolesMap[me] && rolesMap[me].vip && !['mute', 'fxadmin'].includes(p) && (rolesMap[me].perms || []).includes(p));
 // admin powers: the admin (with Admin ON) has all of them, a VIP only the ones the admin ticked
-const can = p => adm() || (!isAdmin && hasPerm(p));
+// monitoring other people's private chats: super admin only (or a VIP the super admin gave that power)
+const can = p => p === 'monitor' ? ((isSuper && adm()) || (!isAdmin && hasPerm('monitor'))) : (adm() || (!isAdmin && hasPerm(p)));
 
 /* ---------- v3: VIP badges, XP + levels, VIP reactions, stickers, slash toys, disappearing DMs ---------- */
 // VIP badge titles: every VIP picks one in Settings → Profile (ids must match firestore.rules)
@@ -612,8 +616,8 @@ onAuthStateChanged(auth, async user => {
   unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); authAccts = null; friendReset(); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; pendingMap = {}; pendFirst = true; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
   me = user.email.split('@')[0].toLowerCase();
-  isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
-  if (!isAdmin) {                                          // not accepted yet (or declined)? stay on the login page with a big message
+  isSuper = user.email.toLowerCase() === ADMIN_EMAIL; isAdmin = isSuper;
+  if (!isSuper) {                                          // not accepted yet (or declined)? stay on the login page with a big message
     const g = await memberGate(me);
     if (!g.ok) {
       if (g.declined) { me = ''; try { await signOut(auth); } catch {} showWait('declined', g.name, g.reason); return; }
@@ -621,8 +625,10 @@ onAuthStateChanged(auth, async user => {
     }
   }
   $('waitCard').style.display = 'none';
+  if (!isSuper) { try { const rd = await getDoc(doc(db,'roles',me)); isAdmin = rd.exists() && !!(rd.data() || {}).admin; } catch {} }   // promoted admin?
+  realStaff = isAdmin;
   try { const bd = await getDoc(doc(db,'bans',me)), bx = bd.exists() ? bd.data() : null;
-    if (bx && !isAdmin && (!bx.until || bx.until > Date.now())) { $('err').textContent = '🚫 This account is banned' + (bx.until ? ' until ' + new Date(bx.until).toLocaleString() : '') + (bx.reason ? ': ' + bx.reason : '.'); me = ''; signOut(auth); return; } } catch {}
+    if (bx && !isSuper && (!bx.until || bx.until > Date.now())) { $('err').textContent = '🚫 This account is banned' + (bx.until ? ' until ' + new Date(bx.until).toLocaleString() : '') + (bx.reason ? ': ' + bx.reason : '.'); me = ''; signOut(auth); return; } } catch {}
   $('login').style.display = 'none'; $('app').style.display = 'flex'; $('p').value = '';
   adminOn = isAdmin && localStorage.getItem('adminOn') !== '0'; applyAdminUI();
   await setDoc(doc(db,'users',me), {name:NAMES[me] || approvedName || me, email:user.email, uid:user.uid}, {merge:true}).catch(() => {});
@@ -640,6 +646,10 @@ onAuthStateChanged(auth, async user => {
   // VIP roles (read by everybody so the gold name shows for all)
   unsubs.push(onSnapshot(collection(db,'roles'), s => {
     rolesMap = {}; s.docs.forEach(d => { rolesMap[d.id] = d.data(); });
+    const nowAdmin = isSuper || !!(rolesMap[me] && rolesMap[me].admin);
+    if (nowAdmin !== realStaff && sessionStorage.getItem('roleReload') !== String(nowAdmin)) {      // promoted / demoted by the super admin: reload so every admin tool switches on/off
+      sessionStorage.setItem('roleReload', String(nowAdmin)); toast(nowAdmin ? '🛡 You are an admin now. Reloading…' : 'Your admin role was removed. Reloading…'); setTimeout(() => location.reload(), 1500); return;
+    }
     if (viewAs) { viewSaved = {role: rolesMap[me]}; applySimRole(); }
     applyAdminUI(); drawMembers(); render(); applyChatState();
     if (!can('monitor') && chat.kind === 'dm' && !chat.id.split('__').includes(me)) openChat('group', '', 'Group chat');
@@ -719,7 +729,7 @@ function drawMembers(){
     el.onclick = fn; box.append(el); return el;
   };
   add('# Group chat', '', chat.kind==='group', () => openChat('group','','Group chat'), null, false, unread.group);
-  const kindOf = u => u === 'admin' ? 'admin' : isVip(u) ? 'vip' : friendSet.has(u) ? 'friend' : '';
+  const kindOf = u => isAdminUser(u) ? 'admin' : isVip(u) ? 'vip' : friendSet.has(u) ? 'friend' : '';
   const rank = { admin:0, vip:1, friend:2 }, icon = { admin:'🛡', vip:'👑', friend:'🤝' };
   const addDM = u => { const id = [me,u].sort().join('__'), k = kindOf(u);
     const el = add(nm(u), '@'+u, chat.kind==='dm' && chat.id===id, () => openChat('dm', id, 'Private · '+nm(u)), u, isOnline(u), unread[id], u);
@@ -731,6 +741,7 @@ function drawMembers(){
   rest.forEach(addDM);
 }
 function kickOne(u){
+  if (!isSuper && isAdminUser(u)) return toast('Only the super admin can log out an admin');
   setDoc(doc(db,'control','logout'), {target:u, at:Date.now()}).then(() => { logAudit('kick', nm(u)); toast(nm(u) + ' logged out'); }).catch(e => toast('Failed: ' + e.code));
 }
 
@@ -1062,13 +1073,12 @@ async function unlockAvatar(u){
 }
 
 /* ---------- Settings (Profile · Appearance · Alerts · Users[admin]) ---------- */
-// [key, label, ticked by default, note]. Ban, Kick and Clear logs are NOT here on purpose: they stay admin-only.
+// [key, label, ticked by default, note]. Ban, Kick, Mute, admin-only effects and Clear logs are NOT here on purpose: they stay admin-only.
 const POWERS = [
   ['lock','🔒 Lock / unlock chats', 1],
   ['slow','🐢 Slow mode', 1],
   ['announce','📢 Post announcements', 1],
   ['pin','📌 Pin / unpin messages', 1],
-  ['mute','🔇 Mute users', 1],
   ['warn','⚠ Send private warnings', 1],
   ['delmsg','🗑 Delete single messages', 1],
   ['delall','💣 Delete all of a user’s messages + clear chat history', 0, 'dangerous'],
@@ -1076,7 +1086,6 @@ const POWERS = [
   ['unsent','👁 See unsent originals + edit history', 0],
   ['activity','📊 Activity panel', 0],
   ['logs','📜 View the Logs panel (read-only, cannot clear)', 0],
-  ['fxadmin','⚡ Admin-only effects + message styles', 1],
   ['monitor','🕵 Monitor other people’s private chats', 0, 'privacy-sensitive']
 ];
 function showSettings(tab){
@@ -1115,7 +1124,7 @@ function drawProfile(b){
     forced ? h('p', {class:'hint', text:'🔒 Your icon was set by the admin and is locked. Ask the admin to reset it if you want to change it.'})
            : h('button', {text:'🖼 Change icon', onclick: () => avatarEditor(me, false)}),
     h('p', {class:'hint', text:'Your username and display name are set by the admin and always stay the same.'})));
-  if (isAdmin) b.append(h('div', {class:'sec'}, h('h4', {text:'Role'}), h('p', {class:'hint', text:'You are the admin: all powers, including Ban, Kick and Clear logs.'})));
+  if (isAdmin) b.append(h('div', {class:'sec'}, h('h4', {text:'Role'}), h('p', {class:'hint', text:isSuper ? 'You are the SUPER ADMIN: all powers, plus monitoring private chats, deleting accounts and choosing the admins.' : 'You are an ADMIN: all powers (ban, kick, mute, VIPs, join requests, logs…) except monitoring other people’s private chats and deleting accounts.'})));
   else if (vip) b.append(h('div', {class:'sec'}, h('h4', {text:'👑 You are VIP'}),
     h('p', {class:'hint', text:'You have the gold name, gold avatar ring, VIP effects, styles, reactions, stickers and themes. Admin powers given to you:'}),
     ...((rolesMap[me].perms || []).map(k => { const p = POWERS.find(x => x[0] === k); return p ? h('div', {class:'hint', text:'• ' + p[1]}) : ''; })),
@@ -1231,22 +1240,24 @@ function drawUsers(b){
       b.append(h('div', {class:'urow'}, avEl(u, 44), h('div', {class:'info'},
         h('div', {}, h('b', {text:(pr && pr.name) || u}), ' ', h('span', {class:'tag ' + st[0], text:st[1]}), a.disabled ? h('span', {class:'tag red', text:'login disabled'}) : ''),
         h('div', {class:'hint', text:'@' + u + ' · never logged in · created ' + when(a.created)}),
-        h('div', {class:'btns'}, pr ? h('button', {class:'btn-back', text:'🔔 Open requests', onclick: showRequests}) : '', h('button', {class:'btn-clear', text:'🗑 Delete user', onclick: () => deleteAccount(u)})))));
+        h('div', {class:'btns'}, pr ? h('button', {class:'btn-back', text:'🔔 Open requests', onclick: showRequests}) : '', isSuper ? h('button', {class:'btn-clear', text:'🗑 Delete user', onclick: () => deleteAccount(u)}) : ''))));
       return;
     }
     const d = userDocs[u] || {}, vip = isVip(u), banned = banActive(u), self = u === me, p = presence[u], is = u === 'admin';
     const stat = isOnline(u) ? '🟢 online' : (p && p.t ? 'last seen ' + ago(p.t) : 'never seen');
     const detail = h('div', {class:'hint', text:'@' + u + ' · ' + stat});
     const top = h('div', {}, h('b', {class:vip ? 'vipname' : '', text:nm(u)}), ' ', ...nameChips(u),
-      is ? h('span', {class:'tag gold', text:'admin'}) : '', banned ? h('span', {class:'tag red', text:'banned' + (bansMap[u].until ? ' until ' + new Date(bansMap[u].until).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '')}) : '', d.forceAvatar ? h('span', {class:'tag', text:'🔒 icon locked'}) : '');
+      is ? h('span', {class:'tag gold', text:'👑 super admin'}) : (rolesMap[u] && rolesMap[u].admin) ? h('span', {class:'tag gold', text:'🛡 admin'}) : '', banned ? h('span', {class:'tag red', text:'banned' + (bansMap[u].until ? ' until ' + new Date(bansMap[u].until).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '')}) : '', d.forceAvatar ? h('span', {class:'tag', text:'🔒 icon locked'}) : '');
     const btns = h('div', {class:'btns'});
     const bt = (t, fn, cls) => btns.append(h('button', {class:cls || 'btn-back', text:t, onclick:fn}));
     bt('🖼 Set icon (force)', () => avatarEditor(u, true));
     if (d.forceAvatar) bt('🔓 Reset forced icon', () => unlockAvatar(u));
     if (!is) {
+      const isAd = !!(rolesMap[u] && rolesMap[u].admin), prot = !isSuper && isAd;      // only the super admin can act on admins
+      if (isSuper && !self) bt(isAd ? '⬇ Remove admin' : '🛡 Make admin', () => setAdminRole(u, !isAd), isAd ? 'btn-clear' : 'btn-back');
       bt(vip ? '✏ VIP powers' : '👑 Make VIP', () => vipDialog(u));
       if (vip) bt('✖ Remove VIP', () => removeVip(u), 'btn-clear');
-      if (!self) { bt('🗑 Delete user', () => deleteAccount(u), 'btn-clear'); bt('⏏ Kick', () => kickOne(u), 'btn-clear'); bt(banned ? '✅ Unban' : '🚫 Ban', () => banned ? unbanUser(u) : banDialog(u), banned ? 'btn-back' : 'btn-clear'); }
+      if (!self && !prot) { if (isSuper) bt('🗑 Delete user', () => deleteAccount(u), 'btn-clear'); bt('⏏ Kick', () => kickOne(u), 'btn-clear'); bt(banned ? '✅ Unban' : '🚫 Ban', () => banned ? unbanUser(u) : banDialog(u), banned ? 'btn-back' : 'btn-clear'); }
     }
     bt('ℹ Details', () => userDetails(u, detail));
     b.append(h('div', {class:'urow'}, avEl(u, 44), h('div', {class:'info'}, top, detail, btns)));
@@ -1260,28 +1271,40 @@ async function userDetails(u, el){
 }
 function vipDialog(u){
   const old = rolesMap[u], b = openModal((old ? 'VIP powers · ' : 'Make VIP · ') + nm(u), 'vipdlg');
-  const sel = new Set(old ? (old.perms || []) : POWERS.filter(x => x[2]).map(x => x[0])), cbs = [];
-  b.append(h('p', {class:'hint', text:'Tick the admin powers ' + nm(u) + ' will get. Ban, Kick and Clear logs are never available to VIPs. VIPs also get the gold name, a gold avatar ring, 👑 effects, 👑 message styles and 👑 themes. Their username and display name stay untouched.'}));
+  const PW = POWERS.filter(x => x[0] !== 'monitor' || isSuper);      // only the super admin hands out the private-chat monitor power
+  const sel = new Set(old ? (old.perms || []) : PW.filter(x => x[2]).map(x => x[0])), cbs = [];
+  b.append(h('p', {class:'hint', text:'Tick the admin powers ' + nm(u) + ' will get. Ban, Kick, Mute and the admin-only effects/styles are never available to VIPs. VIPs also get the gold name, a gold avatar ring, 👑 effects, 👑 message styles and 👑 themes. Their username and display name stay untouched.'}));
   const list = h('div'); b.append(list);
-  POWERS.forEach(([k, l, , note]) => { const cb = h('input', {type:'checkbox'}); cb.checked = sel.has(k); cb.onchange = () => { if (cb.checked) sel.add(k); else sel.delete(k); }; cbs.push([k, cb]);
+  PW.forEach(([k, l, , note]) => { const cb = h('input', {type:'checkbox'}); cb.checked = sel.has(k); cb.onchange = () => { if (cb.checked) sel.add(k); else sel.delete(k); }; cbs.push([k, cb]);
     list.append(h('label', {class:'pw'}, cb, h('span', {text:l + (note ? '  (' + note + ')' : '')}))); });
   b.append(h('p', {class:'hint', text:'Note: the server treats the two delete powers as one group, so a VIP who has either can delete messages (never the admin’s). Powers always apply, even while you have Admin OFF.'}));
   const setAll = on => cbs.forEach(([k, cb]) => { cb.checked = on; if (on) sel.add(k); else sel.delete(k); });
   b.append(h('div', {class:'row', style:'margin-top:10px'},
     h('button', {class:'btn-back', text:'Select all', onclick: () => setAll(true)}), h('button', {class:'btn-back', text:'None', onclick: () => setAll(false)}),
     h('button', {text: old ? 'Save powers' : 'Make VIP', onclick: async () => {
-      const perms = POWERS.map(x => x[0]).filter(k => sel.has(k));
-      try { await setDoc(doc(db,'roles',u), {vip:true, perms, by:me, at:Date.now()}); logAudit(old ? 'vip-update' : 'vip-grant', nm(u) + ' → ' + (perms.join(', ') || 'no powers')); toast(nm(u) + ' is VIP 👑'); showSettings('users'); }
+      const perms = PW.map(x => x[0]).filter(k => sel.has(k)); if (!isSuper && old && (old.perms || []).includes('monitor')) perms.push('monitor');
+      try { await setDoc(doc(db,'roles',u), {vip:true, perms, by:me, at:Date.now()}, {merge:true}); logAudit(old ? 'vip-update' : 'vip-grant', nm(u) + ' → ' + (perms.join(', ') || 'no powers')); toast(nm(u) + ' is VIP 👑'); showSettings('users'); }
       catch (e) { toast('Failed: ' + e.code); } }}),
     h('button', {class:'btn-clear', text:'Back', onclick: () => showSettings('users')})));
 }
 async function removeVip(u){
   if (!confirm('Remove VIP from ' + nm(u) + '?')) return;
-  try { await deleteDoc(doc(db,'roles',u)); logAudit('vip-remove', nm(u)); toast(nm(u) + ' is no longer VIP'); } catch (e) { toast('Failed: ' + e.code); }
+  try { if ((rolesMap[u] || {}).admin) await updateDoc(doc(db,'roles',u), {vip:deleteField(), perms:deleteField()}); else await deleteDoc(doc(db,'roles',u)); logAudit('vip-remove', nm(u)); toast(nm(u) + ' is no longer VIP'); } catch (e) { toast('Failed: ' + e.code); }
+}
+async function setAdminRole(u, on){
+  if (!isSuper || !isAdmin || u === 'admin' || u === me) return;
+  if (!confirm((on ? 'Make ' + nm(u) + ' an ADMIN?\n\nThey get every admin power (ban, kick, mute, VIPs, join requests, logs…) except monitoring other people’s private chats and deleting accounts.'
+    : 'Remove admin from ' + nm(u) + '?\n\nThey become a normal member again (VIP stays as it is).'))) return;
+  try {
+    if (on) await setDoc(doc(db,'roles',u), {admin:true, by:me, at:Date.now()}, {merge:true});
+    else if ((rolesMap[u] || {}).vip) await updateDoc(doc(db,'roles',u), {admin:deleteField()});
+    else await deleteDoc(doc(db,'roles',u));
+    logAudit(on ? 'admin-grant' : 'admin-remove', nm(u)); toast(on ? '🛡 ' + nm(u) + ' is an admin now' : nm(u) + ' is no longer an admin');
+  } catch (e) { toast('Failed: ' + e.code); }
 }
 const banActive = u => { const x = bansMap[u]; return !!x && (!x.until || x.until > Date.now()); };
 function banDialog(u){
-  if (!isAdmin || u === 'admin' || u === me) return;
+  if (!isAdmin || u === 'admin' || u === me || (!isSuper && isAdminUser(u))) return;
   const b = openModal('Ban · ' + nm(u), 'bandlg');
   const reason = h('input', {placeholder:'Reason (they will see it)…', maxlength:'120'}), dur = h('select');
   [[0, 'Permanent'], [10, '10 minutes (timeout)'], [60, '1 hour'], [1440, '1 day'], [10080, '7 days']].forEach(([v, l]) => dur.append(h('option', {value:String(v), text:l})));
@@ -1290,7 +1313,7 @@ function banDialog(u){
     h('div', {class:'row'}, h('button', {class:'btn-clear', text:'🚫 Ban ' + nm(u), onclick: () => banUser(u, +dur.value, reason.value)}), h('button', {class:'btn-back', text:'Back', onclick: () => showSettings('users')})));
 }
 async function banUser(u, mins, reason){
-  if (!isAdmin || u === 'admin' || u === me) return;
+  if (!isAdmin || u === 'admin' || u === me || (!isSuper && isAdminUser(u))) return;
   const why = String(reason || '').trim().slice(0, 120), until = mins ? Date.now() + mins * 60000 : 0;
   const len = !mins ? 'permanent' : mins >= 1440 ? (mins / 1440) + ' day(s)' : mins >= 60 ? (mins / 60) + ' hour(s)' : mins + ' min';
   try {
@@ -1368,7 +1391,7 @@ const ST_VIP = ['gold','regal','gem','holo','crown','prism'];
 const ST_ADM = ['banner','alert','terminal','stamp','godmode'];
 const ST_ALL = [...ST_PUB, ...ST_VIP, ...ST_ADM];
 const vipOK = () => isAdmin || isVip(me);
-const admFxOK = () => adm() || (!isAdmin && hasPerm('fxadmin'));
+const admFxOK = () => adm();
 const tierOf = n => (FX_PUB.includes(n) || ST_PUB.includes(n)) ? 'pub' : (FX_VIP.includes(n) || ST_VIP.includes(n)) ? 'vip' : 'adm';
 const tierOK = t => t === 'pub' || (t === 'vip' && vipOK()) || (t === 'adm' && admFxOK());
 function parseLead(text){
@@ -1839,7 +1862,7 @@ function render(){
     } else if (can('unsent')) a.append(mk(icon('view'), 'View original', () => showOriginal(d, m)));
     if (a.childElementCount) el.append(a);
     el.onclick = ev => { if (ev.target.closest('a')) return; openMsg = openMsg === d.id ? null : d.id; box.querySelectorAll('.msg').forEach(x => x.classList.toggle('open', x.dataset.id === openMsg)); };
-    if (can('delmsg') && (isAdmin || m.from !== 'admin')) { const x = document.createElement('button'); x.className='del'; x.textContent='✕';
+    if (can('delmsg') && (isAdmin || (m.from !== 'admin' && !isAdminUser(m.from)))) { const x = document.createElement('button'); x.className='del'; x.textContent='✕';
       x.onclick = ev => { ev.stopPropagation(); deleteDoc(d.ref); logAudit('delete-message', nm(m.from) + ': ' + (gone ? '[unsent]' : String(m.text).slice(0, 60))); }; el.append(x); }
     box.append(el);
   });
@@ -1959,7 +1982,7 @@ $('typBtn').onclick = () => { localStorage.setItem('adminTyping', typingShown() 
   toast(typingShown() ? 'Others will see when you type' : 'Your typing is hidden from others'); };
 function applyAdminUI(fromToggle){
   const vipMe = !isAdmin && isVip(me);
-  $('whoami').textContent = nm(me) + (adm() ? ' (admin)' : '') + (vipMe ? ' 👑 VIP' : ''); $('whoami').className = vipMe ? 'vipname' : '';
+  $('whoami').textContent = nm(me) + (adm() ? (isSuper ? ' (super admin)' : ' (admin)') : '') + (vipMe ? ' 👑 VIP' : ''); $('whoami').className = vipMe ? 'vipname' : '';
   const vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? 'flex' : 'none'; };
   vis('clearBtn', can('delall')); vis('kickAllBtn', adm()); vis('monBtn', can('monitor')); vis('actBtn', can('activity')); vis('auditBtn', can('logs')); vis('typBtn', adm()); drawTypBtn();
   vis('reqBtn', adm()); vis('adminMenuBtn', isAdmin || can('delall') || can('monitor') || can('activity') || can('logs'));
@@ -2191,7 +2214,7 @@ function showMkFriend(){ openModal('🤝 Make a friend', 'mkfriend'); drawMkFrie
 function drawMkFriend(){
   const b = $('mBody'); b.innerHTML = '';
   const inp = h('input', {placeholder:'Search a name or @username…', value:mkQ, autocomplete:'off'}), list = h('div');
-  const status = u => u === 'admin' || isVip(u) ? [h('span', {class:'tag gold', text:'📌 pinned for everyone'})]
+  const status = u => isAdminUser(u) || isVip(u) ? [h('span', {class:'tag gold', text:'📌 pinned for everyone'})]
     : friendSet.has(u) ? [h('span', {class:'tag', text:'✅ Friends'})]
     : fIn[u] ? [fbt('✅ Accept', () => acceptFriend(u))]
     : fOut[u] ? [h('span', {class:'tag', text:'⏳ Requested'}), fbt('Cancel', () => cancelFriend(u), 'btn-clear')]
@@ -2200,7 +2223,7 @@ function drawMkFriend(){
     return allUsers().filter(u => !q || u.includes(q) || nm(u).toLowerCase().includes(q)).sort((a, z) => nm(a).localeCompare(nm(z))); };
   mkFill = () => { list.innerHTML = ''; const us = users(); if (!us.length) list.append(h('p', {class:'hint', text:'Nobody found.'})); us.forEach(u => list.append(frRow(u, !!fIn[u], status(u)))); };
   inp.oninput = () => { mkQ = inp.value; mkFill(); };
-  inp.onkeydown = e => { if (e.key !== 'Enter') return; const q = mkQ.trim().toLowerCase().replace(/^@/, ''); const hit = allUsers().find(u => u === q); if (hit && !(hit === 'admin' || isVip(hit))) sendFriendReq(hit); };
+  inp.onkeydown = e => { if (e.key !== 'Enter') return; const q = mkQ.trim().toLowerCase().replace(/^@/, ''); const hit = allUsers().find(u => u === q); if (hit && !(isAdminUser(hit) || isVip(hit))) sendFriendReq(hit); };
   b.append(h('p', {class:'hint', text:'Everyone in the chat. Send a request: when they accept, you become friends and each other\u2019s private chat is pinned on the left. You can also type an exact username and press Enter.'}),
     h('div', {class:'row'}, inp, fbt('👥 Friends', () => showFriends())), list);
   mkFill();
@@ -2210,7 +2233,7 @@ $('mkFriendBtn').onclick = () => showMkFriend();
 
 // admin: delete a whole member (login, profile, VIP role, ban, push tokens). Their old messages stay; the username can be used again
 async function deleteAccount(u){
-  if (!isAdmin || u === 'admin' || u === me) return;
+  if (!isSuper || !isAdmin || u === 'admin' || u === me) return;      // super admin only
   const t = prompt('DELETE @' + u + ' (' + nm(u) + ') for good?\n\nTheir login, profile, VIP role and ban are removed. Old messages stay in the chat. They can sign up again later (you must accept them again).\n\nType the username to confirm:', '');
   if (t === null) return; if (t.trim().toLowerCase() !== u) return toast('Username did not match: nothing deleted');
   try {
@@ -2266,7 +2289,7 @@ $('bcBtn').onclick = () => {
 
 /* ---------- admin: "Preview as another user" (display only; sending is switched off while previewing) ---------- */
 let viewAs = null, viewSaved = null;
-const realAdmin = () => String((auth.currentUser || {}).email || '').toLowerCase() === ADMIN_EMAIL;
+const realAdmin = () => realStaff;                    // real admin status (also while the admin previews another role)
 function applySimRole(){ delete rolesMap[me]; if (viewAs && viewAs.vip) rolesMap[me] = {vip:true, perms:viewAs.perms.slice()}; }
 function drawViewBar(){
   const v = $('viewBar'); v.innerHTML = '';
@@ -2438,7 +2461,7 @@ function renderTools(){
   const b = $('mBody'); b.innerHTML = '';
   const sec = (t, ...k) => b.append(h('div', {class:'sec'}, h('h4', {text:t}), ...k));
   const sel = arr => { const e = h('select'); arr.forEach(([v, l]) => e.append(h('option', {value:v, text:l}))); return e; };
-  const all = chatUsers().filter(u => isAdmin || u !== 'admin'), others = all.filter(u => u !== me && (isAdmin || !isVip(u)));
+  const all = chatUsers().filter(u => isAdmin || u !== 'admin'), others = all.filter(u => u !== me && (isAdmin || !isVip(u)) && (isSuper || !isAdminUser(u)));
   const opts = list => list.map(u => [u, nm(u)]);
 
   if (can('lock')) sec('Lock', h('button', {class: settings.locked ? 'btn-clear' : 'btn-back', text: settings.locked ? '🔓 Unlock chat' : '🔒 Lock chat (read-only for everyone else)',
