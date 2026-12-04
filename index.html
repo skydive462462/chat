@@ -467,6 +467,8 @@ const hasPerm = p => !!(rolesMap[me] && rolesMap[me].vip && !['mute', 'fxadmin']
 // admin powers: the admin (with Admin ON) has all of them, a VIP only the ones the admin ticked
 // monitoring other people's private chats: super admin only (or a VIP the super admin gave that power)
 const can = p => p === 'monitor' ? ((isSuper && adm()) || (!isAdmin && hasPerm('monitor'))) : (adm() || (!isAdmin && hasPerm(p)));
+// WHO a power may be used on: the super admin on everybody · an admin on everybody except the super admin · a VIP on nobody from the staff (admins + super admin)
+const canTarget = u => isSuper ? true : isAdmin ? u !== 'admin' : !isAdminUser(u);
 
 /* ---------- v3: VIP badges, XP + levels, VIP reactions, stickers, slash toys, disappearing DMs ---------- */
 // VIP badge titles: every VIP picks one in Settings → Profile (ids must match firestore.rules)
@@ -723,13 +725,13 @@ function drawMembers(){
     const s = document.createElement('small'); s.textContent = sub; s.style.marginLeft = '6px'; l.append(s);
     if (count) { const bg = document.createElement('span'); bg.className = 'badge'; bg.textContent = count > 99 ? '99+' : count; l.append(bg); }
     el.append(l);
-    if (kickUser && adm()) { const k = document.createElement('button'); k.className='kick'; k.textContent='Kick';
+    if (kickUser && adm() && canTarget(kickUser) && (isSuper || !isAdminUser(kickUser))) { const k = document.createElement('button'); k.className='kick'; k.textContent='Kick';
       k.onclick = ev => { ev.stopPropagation(); kickOne(kickUser); };
       el.append(k); }
     el.onclick = fn; box.append(el); return el;
   };
   add('# Group chat', '', chat.kind==='group', () => openChat('group','','Group chat'), null, false, unread.group);
-  const kindOf = u => isAdminUser(u) ? 'admin' : isVip(u) ? 'vip' : friendSet.has(u) ? 'friend' : '';
+  const kindOf = u => isAdminUser(u) ? 'admin' : isVip(u) ? 'vip' : '';      // only the staff + VIPs are pinned
   const rank = { admin:0, vip:1, friend:2 }, icon = { admin:'🛡', vip:'👑', friend:'🤝' };
   const addDM = u => { const id = [me,u].sort().join('__'), k = kindOf(u);
     const el = add(nm(u), '@'+u, chat.kind==='dm' && chat.id===id, () => openChat('dm', id, 'Private · '+nm(u)), u, isOnline(u), unread[id], u);
@@ -741,6 +743,7 @@ function drawMembers(){
   rest.forEach(addDM);
 }
 function kickOne(u){
+  if (!canTarget(u)) return toast('You cannot do that to the super admin');
   if (!isSuper && isAdminUser(u)) return toast('Only the super admin can log out an admin');
   setDoc(doc(db,'control','logout'), {target:u, at:Date.now()}).then(() => { logAudit('kick', nm(u)); toast(nm(u) + ' logged out'); }).catch(e => toast('Failed: ' + e.code));
 }
@@ -1039,6 +1042,7 @@ function shrink(file){
   });
 }
 function avatarEditor(target, force){
+  if (force && !isSuper) return toast('Only the super admin can force an icon');
   const b = openModal(force ? 'Set icon · ' + nm(target) : 'Choose your icon', 'avdlg');
   const cur = (userDocs[target] || {}).avatar; let dr = cur && cur.k ? {...cur} : {k:'n', c:0};
   const draw = () => {
@@ -1068,6 +1072,7 @@ function avatarEditor(target, force){
   draw();
 }
 async function unlockAvatar(u){
+  if (!isSuper) return toast('Only the super admin can reset a forced icon');
   try { await updateDoc(doc(db,'users',u), {forceAvatar:deleteField(), forceBy:deleteField(), forceAt:deleteField()}); logAudit('reset-forced-avatar', nm(u)); toast(nm(u) + ' can change their icon again'); }
   catch (e) { toast('Failed: ' + e.code); }
 }
@@ -1121,7 +1126,7 @@ function drawProfile(b){
       h('p', {class:'hint', text:'Shown next to your name in the chat and in the member list.'})));
   }
   b.append(h('div', {class:'sec'}, h('h4', {text:'Your icon'}),
-    forced ? h('p', {class:'hint', text:'🔒 Your icon was set by the admin and is locked. Ask the admin to reset it if you want to change it.'})
+    forced ? h('p', {class:'hint', text:'🔒 Your icon was set by the super admin and is locked. Ask the super admin to reset it if you want to change it.'})
            : h('button', {text:'🖼 Change icon', onclick: () => avatarEditor(me, false)}),
     h('p', {class:'hint', text:'Your username and display name are set by the admin and always stay the same.'})));
   if (isAdmin) b.append(h('div', {class:'sec'}, h('h4', {text:'Role'}), h('p', {class:'hint', text:isSuper ? 'You are the SUPER ADMIN: all powers, plus monitoring private chats, deleting accounts and choosing the admins.' : 'You are an ADMIN: all powers (ban, kick, mute, VIPs, join requests, logs…) except monitoring other people’s private chats and deleting accounts.'})));
@@ -1250,8 +1255,8 @@ function drawUsers(b){
       is ? h('span', {class:'tag gold', text:'👑 super admin'}) : (rolesMap[u] && rolesMap[u].admin) ? h('span', {class:'tag gold', text:'🛡 admin'}) : '', banned ? h('span', {class:'tag red', text:'banned' + (bansMap[u].until ? ' until ' + new Date(bansMap[u].until).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '')}) : '', d.forceAvatar ? h('span', {class:'tag', text:'🔒 icon locked'}) : '');
     const btns = h('div', {class:'btns'});
     const bt = (t, fn, cls) => btns.append(h('button', {class:cls || 'btn-back', text:t, onclick:fn}));
-    bt('🖼 Set icon (force)', () => avatarEditor(u, true));
-    if (d.forceAvatar) bt('🔓 Reset forced icon', () => unlockAvatar(u));
+    if (isSuper) bt('🖼 Set icon (force)', () => avatarEditor(u, true));                       // forced icons: super admin only
+    if (isSuper && d.forceAvatar) bt('🔓 Reset forced icon', () => unlockAvatar(u));
     if (!is) {
       const isAd = !!(rolesMap[u] && rolesMap[u].admin), prot = !isSuper && isAd;      // only the super admin can act on admins
       if (isSuper && !self) bt(isAd ? '⬇ Remove admin' : '🛡 Make admin', () => setAdminRole(u, !isAd), isAd ? 'btn-clear' : 'btn-back');
@@ -1824,7 +1829,7 @@ function render(){
     const tx = document.createElement('div'); tx.className = 'txt';
     if (gone) {
       tx.classList.add('gone'); tx.textContent = '🚫 message deleted';
-      if (can('unsent')) { tx.title = 'Click to view the original'; tx.style.cursor = 'pointer'; tx.onclick = ev => { ev.stopPropagation(); showOriginal(d, m); }; }
+      if (can('unsent') && canTarget(m.from)) { tx.title = 'Click to view the original'; tx.style.cursor = 'pointer'; tx.onclick = ev => { ev.stopPropagation(); showOriginal(d, m); }; }
     } else { tx.innerHTML = fmtText(m.text);
       if (m.st === 'spoiler') { if (revealed.has(d.id)) el.classList.add('rev');
         tx.onclick = ev => { ev.stopPropagation(); if (revealed.has(d.id)) revealed.delete(d.id); else revealed.add(d.id); el.classList.toggle('rev'); }; } }
@@ -1856,13 +1861,13 @@ function render(){
         if (canOwn) { a.append(mk(icon('edit'), 'Edit', () => startEdit(d, m))); a.append(mk(icon('unsend'), 'Unsend', () => unsend(d, m))); }
       }
       if (can('pin') || can('unsent')) {
-        if (can('pin')) a.append(mk(icon('pin'), 'Pin message', () => setSet({pin:{id:d.id, name:nm(m.from), text:String(m.text).slice(0, 100)}}, 'pin', nm(m.from) + ': ' + String(m.text).slice(0, 60))));
-        if (can('unsent') && m.history && m.history.length) a.append(mk(icon('hist'), 'Edit history', () => showHistory(m)));
+        if (can('pin') && canTarget(m.from)) a.append(mk(icon('pin'), 'Pin message', () => setSet({pin:{id:d.id, name:nm(m.from), text:String(m.text).slice(0, 100)}}, 'pin', nm(m.from) + ': ' + String(m.text).slice(0, 60))));
+        if (can('unsent') && canTarget(m.from) && m.history && m.history.length) a.append(mk(icon('hist'), 'Edit history', () => showHistory(m)));
       }
-    } else if (can('unsent')) a.append(mk(icon('view'), 'View original', () => showOriginal(d, m)));
+    } else if (can('unsent') && canTarget(m.from)) a.append(mk(icon('view'), 'View original', () => showOriginal(d, m)));
     if (a.childElementCount) el.append(a);
     el.onclick = ev => { if (ev.target.closest('a')) return; openMsg = openMsg === d.id ? null : d.id; box.querySelectorAll('.msg').forEach(x => x.classList.toggle('open', x.dataset.id === openMsg)); };
-    if (can('delmsg') && (isAdmin || (m.from !== 'admin' && !isAdminUser(m.from)))) { const x = document.createElement('button'); x.className='del'; x.textContent='✕';
+    if (can('delmsg') && canTarget(m.from)) { const x = document.createElement('button'); x.className='del'; x.textContent='✕';
       x.onclick = ev => { ev.stopPropagation(); deleteDoc(d.ref); logAudit('delete-message', nm(m.from) + ': ' + (gone ? '[unsent]' : String(m.text).slice(0, 60))); }; el.append(x); }
     box.append(el);
   });
@@ -2022,6 +2027,7 @@ $('monBtn').onclick = () => {
     h('div', {class:'sec'}, h('h4', {text:'Person 1'}), p1), h('div', {class:'sec'}, h('h4', {text:'Person 2'}), p2),
     h('div', {class:'row'}, h('button', {text:'🕵 Open the chat', onclick: () => {
       if (p1.value === p2.value) return toast('Pick two different people');
+      if (!isSuper && [p1.value, p2.value].some(isAdminUser)) return toast('Chats with an admin or the super admin cannot be monitored');
       const p = [p1.value, p2.value].sort(); closeModal(); openChat('dm', p.join('__'), 'Monitoring · ' + nm(p[0]) + ' & ' + nm(p[1]));
       if (isAdmin) logAudit('monitor-dm', nm(p[0]) + ' & ' + nm(p[1]));
     }})));
@@ -2154,7 +2160,7 @@ function startFriendWatch(){
   const u3 = onSnapshot(query(collection(db,'friendships'), where('users','array-contains',me)), s => {
     const prev = friendSet; friendSet = new Set();
     s.docs.forEach(d => (d.data().users || []).forEach(u => { if (u !== me) friendSet.add(u); }));
-    if (!frFirst.ships) friendSet.forEach(u => { if (!prev.has(u)) { toast('🎉 You and ' + nm(u) + ' are friends now! Their chat is pinned.'); ding(true); } });
+    if (!frFirst.ships) friendSet.forEach(u => { if (!prev.has(u)) { toast('🎉 You and ' + nm(u) + ' are friends now!'); ding(true); } });
     frFirst.ships = false; drawMembers(); redrawFriendModal();
   }, () => {});
   return () => { u1(); u2(); u3(); };
@@ -2178,7 +2184,7 @@ async function acceptFriend(u){
 const declineFriend = u => frBlock() || deleteDoc(doc(db,'friendreqs', u + '__' + me)).catch(e => toast('Failed: ' + e.code));
 const cancelFriend = u => frBlock() || deleteDoc(doc(db,'friendreqs', me + '__' + u)).catch(e => toast('Failed: ' + e.code));
 function unfriend(u){
-  if (frBlock() || !confirm('Unfriend ' + nm(u) + '?\nTheir chat is unpinned (messages stay). You can send a new request later.')) return;
+  if (frBlock() || !confirm('Unfriend ' + nm(u) + '?\nYour messages stay. You can send a new request later.')) return;
   deleteDoc(doc(db,'friendships', pairId(me, u))).then(() => toast('💔 Unfriended ' + nm(u))).catch(e => toast('Failed: ' + e.code));
 }
 const fbt = (t, fn, cls) => h('button', {class:cls || 'btn-back', text:t, onclick:fn});
@@ -2197,9 +2203,9 @@ function drawFriends(){
     h('div', {class:'row', style:'margin:10px 0'}, fbt('🤝 MAKE A FRIEND', () => showMkFriend())));
   if (frTab === 'friends') {
     const fl = [...friendSet].sort((a, z) => nm(a).localeCompare(nm(z)));
-    if (!fl.length) b.append(h('p', {class:'hint', text:'No friends yet. Press MAKE A FRIEND and send a request. When they accept, your private chats get pinned on the left.'}));
+    if (!fl.length) b.append(h('p', {class:'hint', text:'No friends yet. Press MAKE A FRIEND and send a request. When they accept, you are friends.'}));
     fl.forEach(u => b.append(frRow(u, false, [fbt('💬 Chat', () => { closeModal(); openChat('dm', pairId(me, u), 'Private · ' + nm(u)); }), fbt('💔 Unfriend', () => unfriend(u), 'btn-clear')])));
-    b.append(h('p', {class:'hint', text:'📌 The admin and VIPs are always pinned for everyone, so they never appear here.'}));
+    b.append(h('p', {class:'hint', text:'📌 The admin and VIPs are always pinned for everyone. You can still be friends with them: send a request from MAKE A FRIEND.'}));
   } else if (frTab === 'in') {
     const il = Object.keys(fIn).sort((a, z) => nm(a).localeCompare(nm(z)));
     if (!il.length) b.append(h('p', {class:'hint', text:'No incoming requests right now.'}));
@@ -2214,8 +2220,7 @@ function showMkFriend(){ openModal('🤝 Make a friend', 'mkfriend'); drawMkFrie
 function drawMkFriend(){
   const b = $('mBody'); b.innerHTML = '';
   const inp = h('input', {placeholder:'Search a name or @username…', value:mkQ, autocomplete:'off'}), list = h('div');
-  const status = u => isAdminUser(u) || isVip(u) ? [h('span', {class:'tag gold', text:'📌 pinned for everyone'})]
-    : friendSet.has(u) ? [h('span', {class:'tag', text:'✅ Friends'})]
+  const status = u => friendSet.has(u) ? [h('span', {class:'tag', text:'✅ Friends'})]
     : fIn[u] ? [fbt('✅ Accept', () => acceptFriend(u))]
     : fOut[u] ? [h('span', {class:'tag', text:'⏳ Requested'}), fbt('Cancel', () => cancelFriend(u), 'btn-clear')]
     : [fbt('➕ Add friend', () => sendFriendReq(u))];
@@ -2223,8 +2228,8 @@ function drawMkFriend(){
     return allUsers().filter(u => !q || u.includes(q) || nm(u).toLowerCase().includes(q)).sort((a, z) => nm(a).localeCompare(nm(z))); };
   mkFill = () => { list.innerHTML = ''; const us = users(); if (!us.length) list.append(h('p', {class:'hint', text:'Nobody found.'})); us.forEach(u => list.append(frRow(u, !!fIn[u], status(u)))); };
   inp.oninput = () => { mkQ = inp.value; mkFill(); };
-  inp.onkeydown = e => { if (e.key !== 'Enter') return; const q = mkQ.trim().toLowerCase().replace(/^@/, ''); const hit = allUsers().find(u => u === q); if (hit && !(isAdminUser(hit) || isVip(hit))) sendFriendReq(hit); };
-  b.append(h('p', {class:'hint', text:'Everyone in the chat. Send a request: when they accept, you become friends and each other\u2019s private chat is pinned on the left. You can also type an exact username and press Enter.'}),
+  inp.onkeydown = e => { if (e.key !== 'Enter') return; const q = mkQ.trim().toLowerCase().replace(/^@/, ''); const hit = allUsers().find(u => u === q); if (hit) sendFriendReq(hit); };
+  b.append(h('p', {class:'hint', text:'Everyone in the chat. Send a request: when they accept, you become friends. You can also type an exact username and press Enter.'}),
     h('div', {class:'row'}, inp, fbt('👥 Friends', () => showFriends())), list);
   mkFill();
 }
@@ -2461,7 +2466,7 @@ function renderTools(){
   const b = $('mBody'); b.innerHTML = '';
   const sec = (t, ...k) => b.append(h('div', {class:'sec'}, h('h4', {text:t}), ...k));
   const sel = arr => { const e = h('select'); arr.forEach(([v, l]) => e.append(h('option', {value:v, text:l}))); return e; };
-  const all = chatUsers().filter(u => isAdmin || u !== 'admin'), others = all.filter(u => u !== me && (isAdmin || !isVip(u)) && (isSuper || !isAdminUser(u)));
+  const all = chatUsers().filter(canTarget), others = all.filter(u => u !== me && (isAdmin || !isVip(u)) && (isSuper || !isAdminUser(u)));
   const opts = list => list.map(u => [u, nm(u)]);
 
   if (can('lock')) sec('Lock', h('button', {class: settings.locked ? 'btn-clear' : 'btn-back', text: settings.locked ? '🔓 Unlock chat' : '🔒 Lock chat (read-only for everyone else)',
@@ -2500,6 +2505,7 @@ function renderTools(){
   if (can('export')) sec('Export', h('button', {text:'⬇ Download this chat (.txt)', onclick: exportChat}));
 }
 async function deleteUserMsgs(u){
+  if (!canTarget(u)) return toast('You cannot do that to this person');
   if (!confirm('Delete ALL messages from ' + nm(u) + ' in "' + chat.label + '"?')) return;
   try {
     const s = await getDocs(query(colRef(), where('from','==',u))); if (!s.size) return toast('No messages from ' + nm(u));
