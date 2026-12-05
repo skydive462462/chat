@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 SHAUN JOSEPH. All rights reserved. */
+
 // Keep in the SAME folder as index.html (repo root on GitHub Pages)
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
