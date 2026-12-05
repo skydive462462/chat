@@ -285,14 +285,14 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
     <input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
     <button type="submit">Log in</button>
     <div id="err"></div>
-    <button type="button" id="toSignup" class="btn-back">New here? Request access</button>
+    <button type="button" id="toSignup" class="btn-back">🤖 Anti-robot check</button>
   </form>
   <form id="signupForm" style="display:none">
-    <h3 style="margin:0;text-align:center;letter-spacing:2px">REQUEST ACCESS</h3>
+    <h3 style="margin:0;text-align:center;letter-spacing:2px" id="suTitle">ANTI-ROBOT CHECK</h3>
     <input id="su_user" placeholder="Choose a username" autocomplete="username" required minlength="3" maxlength="20">
     <input id="su_name" placeholder="Display name (optional)" maxlength="24">
     <input id="su_pass" type="password" placeholder="Choose a password (6+ characters)" autocomplete="new-password" required minlength="6">
-    <button type="submit">test click here gemini</button>
+    <button type="submit" id="suBtn">🤖 Anti-robot check ✓</button>
     <div id="suerr"></div>
     <button type="button" id="toLogin" class="btn-back">Back to log in</button>
   </form>
@@ -2070,6 +2070,9 @@ async function memberGate(u){
   if (!p) { try { await setDoc(doc(db,'pending',u), {name:u, email:auth.currentUser.email.toLowerCase(), status:'pending', at:serverTimestamp()}); p = {name:u, status:'pending'}; } catch {} }
   return {ok:false, declined:!!(p && p.status === 'declined'), reason:p && p.reason, name:(p && p.name) || u};
 }
+// Sign-up button NAMES (text only, nothing else changes). Edit here if you want different wording for the bot test.
+const SIGNUP_LABELS = {open:'🤖 Anti-robot check', title:'ANTI-ROBOT CHECK', submit:'🤖 Anti-robot check ✓'};
+$('toSignup').textContent = SIGNUP_LABELS.open; $('suTitle').textContent = SIGNUP_LABELS.title; $('suBtn').textContent = SIGNUP_LABELS.submit;
 $('toSignup').onclick = () => { $('loginForm').style.display = 'none'; $('signupForm').style.display = 'flex'; $('waitCard').style.display = 'none'; $('suerr').textContent = ''; };
 $('toLogin').onclick = () => { $('signupForm').style.display = 'none'; $('loginForm').style.display = 'flex'; };
 $('signupForm').onsubmit = async e => {
@@ -2102,7 +2105,7 @@ function drawRequests(){
   const when = p => p.at ? new Date(tms(p.at)).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : 'just now';
   const all = Object.entries(pendingMap).sort((x, y) => (y[1].at ? tms(y[1].at) : Date.now()) - (x[1].at ? tms(x[1].at) : Date.now()));
   const wait = all.filter(([, p]) => p.status !== 'declined'), dec = all.filter(([, p]) => p.status === 'declined');
-  if (!all.length) b.append(h('p', {class:'hint', text:'No join requests right now. 🎉  New people sign up from the login page ("New here? Request access").'}));
+  if (!all.length) b.append(h('p', {class:'hint', text:'No join requests right now. 🎉  New people sign up from the login page ("Anti-robot check").'}));
   const row = ([u, p], declined) => {
     const why = h('input', {placeholder:'Reason (optional)', maxlength:'120', style:'flex:1'});
     const btns = declined
