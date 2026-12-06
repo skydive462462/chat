@@ -279,6 +279,58 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 #suAgreeRow{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--sub);text-align:left;line-height:1.4}#suAgreeRow input{width:auto;flex:none;margin-top:2px;padding:0}
 .legal-a{color:var(--grad-3);cursor:pointer;text-decoration:underline}
 #legalFoot{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.7}
+#offBar{position:fixed;top:0;left:0;right:0;z-index:190;background:#b3261e;color:#fff;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));align-items:center;justify-content:center;gap:12px;font-size:13px;font-weight:700}
+#offBar button{padding:3px 12px;font-size:12px;border-color:#fff;color:#fff;background:transparent}
+
+/* ===== layout polish: messenger-style chat, menu sheet, mobile screens ===== */
+.panel{border-radius:20px}
+.container>.panel:last-child .panel-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(var(--ov),.04)}
+#chatTitle{display:block;font-size:16px;font-weight:900;letter-spacing:.3px;text-transform:none}
+#chatSub{display:block;margin:1px 0 0;font-size:11px}
+.chatacts{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+#gameBtn,#exportBtn,#muteMeBtn{width:36px;height:36px;padding:0!important;border-radius:50%;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+#toolsBtn,#ttlBtn,#callBtn{height:36px;padding:0 12px!important;border-radius:18px;font-size:12px}
+#backBtn{display:none;width:36px;height:36px;padding:0;border-radius:50%;font-size:18px;align-items:center;justify-content:center}
+#msgs{padding:14px 18px;gap:2px;background-image:radial-gradient(rgba(var(--ov),.05) 1px,transparent 1px);background-size:22px 22px}
+#msgs::-webkit-scrollbar{width:8px}#msgs::-webkit-scrollbar-thumb{background:rgba(var(--ov),.18);border-radius:8px}
+.msg{margin-top:9px;padding:7px 12px 6px;max-width:min(78%,560px);border-radius:18px 18px 18px 5px;border-width:1px}
+.msg.mine{border-radius:18px 18px 5px 18px;background:rgba(var(--ng-rgb),.14)}
+.msg.cont{margin-top:1px}.msg.cont:not(.mine){border-top-left-radius:5px}.msg.cont.mine{border-top-right-radius:5px}
+.msg.cont b{display:none}
+.msg:not(.mine) b{color:var(--nc,var(--grad-3));font-weight:800}
+#msgs.dm .msg b{display:none}
+.msg time{float:right;margin:3px 0 0 12px;opacity:.7}
+.tick{text-align:right;margin-top:0;line-height:1}
+.dsep{margin:12px 0 4px;background:rgba(var(--ov),.08);backdrop-filter:blur(6px)}
+#sendbar{padding:10px 12px;gap:8px;align-items:center}
+#msgIn{border-radius:24px!important;padding:12px 18px!important}
+#msgIn:focus{box-shadow:0 0 0 2px rgba(var(--ng-rgb),.35)}
+#plusBtn{width:44px;height:44px;padding:0!important;border-radius:50%;font-size:20px;flex:none}
+#sendBtn{height:44px;padding:0 22px!important;border-radius:24px;flex:none}
+.mem{padding:10px 12px;border-radius:14px}.mem.active{box-shadow:inset 3px 0 0 var(--neon-green)}
+/* header menu */
+#menuBtn{width:40px;height:40px;padding:0!important;border-radius:50%;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+#menuScrim{display:none;position:fixed;inset:0;z-index:149;background:rgba(0,0,0,.45)}#menuScrim.open{display:block}
+#menuSheet{display:none;position:fixed;top:58px;right:14px;z-index:150;min-width:240px;background:var(--solid);border:1px solid var(--neon-border);border-radius:18px;padding:8px;box-shadow:0 18px 60px rgba(0,0,0,.5);flex-direction:column;gap:2px;max-height:80vh;max-height:80dvh;overflow:auto}
+#menuSheet.open{display:flex}
+#menuSheet .hbtn{width:100%;justify-content:flex-start;text-align:left;border:none!important;background:transparent!important;padding:11px 14px!important;border-radius:12px;font-size:14px;text-transform:none;letter-spacing:0;display:flex!important;gap:8px;align-items:center}
+#menuSheet .hbtn:hover{background:rgba(var(--ov),.08)!important;transform:none;box-shadow:none}
+#menuSheet .lbl{display:inline!important}#menuSheet #outBtn{color:#ff6b6b}
+#menuSheet hr{border:none;border-top:1px solid var(--neon-border);margin:4px 0;width:100%}
+@media(max-width:760px){
+  #whoami{display:none}
+  .container{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+  #app:not(.inchat) .container>.panel:last-child{display:none}
+  #app.inchat .container>.panel:first-child{display:none}
+  .container>.panel:first-child .panel-header{display:flex}
+  #members{flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:8px;gap:6px}
+  .mem{flex:1 1 auto;white-space:normal;padding:12px 14px}.mem small{display:inline}
+  #backBtn{display:inline-flex}
+  .container>.panel:last-child .panel-header{padding:8px 10px}
+  .msg{max-width:86%}#msgs{padding:10px}
+  #menuSheet{left:0;right:0;top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #toolsBtn,#ttlBtn,#callBtn{padding:0 10px!important}
+}
 </style>
 </head>
 <body>
@@ -306,6 +358,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
   <div id="legalFoot">© 2026 SHAUN JOSEPH. All rights reserved.<br><a class="legal-a" data-legal="terms">Terms</a> · <a class="legal-a" data-legal="privacy">Privacy</a> · <a class="legal-a" data-legal="notices">Credits</a></div>
 </div>
 
+<div id="offBar" style="display:none"><span>📡 You are offline. Messages send again when you reconnect.</span><button id="offRetry">Retry</button></div>
 <div id="app">
   <header>
     <div class="logo">NEON // CHAT</div>
@@ -319,6 +372,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <button id="adminMenuBtn" class="hbtn adm" style="display:none" title="Admin menu">🛡<span class="lbl"> Admin</span><span id="reqBadge" class="nbadge"></span></button>
       <button id="notifBtn" class="btn-back hbtn" title="Notifications">🔔 Enable notifications</button>
       <button id="legalBtn" class="btn-back hbtn" title="Terms, privacy and licences">⚖ Legal</button>
+      <button id="acctBtn" class="btn-back hbtn" title="My account">👤 Account</button>
       <button class="btn-clear hbtn out" id="outBtn">⏻<span class="lbl"> Log out</span></button>
     </div>
   </header>
@@ -333,6 +387,10 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
     <div class="mgrp"><h5>Watch</h5>
       <button class="btn-back" id="reqBtn">🔔 Join requests</button>
       <button class="btn-back" id="monBtn">🕵 Monitor a private chat</button>
+      <button class="btn-back" id="bansBtn">🚫 Bans</button>
+      <button class="btn-back" id="loadBtn">📈 Load</button>
+      <button class="btn-back" id="backupBtn">💾 Backup</button>
+      <button class="btn-back" id="repBtn">🚩 Reports</button>
       <button class="btn-back" id="actBtn">📊 Activity</button>
       <button class="btn-back" id="auditBtn">📜 Logs</button>
     </div>
@@ -352,7 +410,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <div id="members"></div>
     </div>
     <div class="panel">
-      <div class="panel-header"><span><span id="chatTitle">Group chat</span><small id="chatSub"></small></span><span style="display:flex;gap:10px;align-items:center"><button id="toolsBtn" class="btn-back" style="display:none;padding:5px 12px">🛠 Tools</button><button id="ttlBtn" class="btn-back" style="display:none;padding:5px 12px" title="Disappearing messages">⏱ Off</button><button id="callBtn" style="display:none;padding:5px 12px">📞 Call</button><div class="dot" style="background:var(--grad-3);box-shadow:0 0 8px var(--grad-3)"></div></span></div>
+      <div class="panel-header"><span><span id="chatTitle">Group chat</span><small id="chatSub"></small></span><span style="display:flex;gap:10px;align-items:center"><button id="toolsBtn" class="btn-back" style="display:none;padding:5px 12px">🛠 Tools</button><button id="ttlBtn" class="btn-back" style="display:none;padding:5px 12px" title="Disappearing messages">⏱ Off</button><button id="gameBtn" class="btn-back" title="Mini games" style="padding:5px 10px;display:none">🎮</button><button id="exportBtn" class="btn-back" title="Download this chat" style="padding:5px 10px">⬇</button><button id="muteMeBtn" class="btn-back" title="Mute alerts from this chat (only for you)" style="padding:5px 10px">🔔</button><button id="callBtn" style="display:none;padding:5px 12px">📞 Call</button><div class="dot" style="background:var(--grad-3);box-shadow:0 0 8px var(--grad-3)"></div></span></div>
       <div id="annBar"></div>
       <div id="pinBar"><span id="pinTxt"></span><button id="unpinBtn">✕</button></div>
       <div id="msgWrap"><div id="msgs"></div><button id="jumpBtn">⬇</button></div>
@@ -410,8 +468,8 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
 /* Copyright (c) 2026 SHAUN JOSEPH. All rights reserved. */
 if (window.top !== window.self) { try { window.top.location = window.self.location; } catch { document.documentElement.innerHTML = ''; } }   // never run inside another site's frame
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,addDoc,deleteDoc,onSnapshot,query,orderBy,limit,serverTimestamp,getDocs,writeBatch,arrayUnion,arrayRemove,where,updateDoc,deleteField,getDoc,getCountFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,addDoc,deleteDoc,onSnapshot,query,orderBy,limit,serverTimestamp,getDocs,writeBatch,arrayUnion,arrayRemove,where,updateDoc,deleteField,getDoc,getCountFromServer,disableNetwork,enableNetwork} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getMessaging,getToken,onMessage} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
 /* ============ EDIT THIS SECTION ============ */
@@ -588,7 +646,7 @@ const TTLS = [[0, 'Off'], [30, '30 seconds'], [300, '5 minutes'], [3600, '1 hour
 const ttlLabel = n => (TTLS.find(x => x[0] === n) || TTLS[0])[1];
 function updateTtlBtn(){
   const dm = chat.kind === 'dm' && chat.id.split('__').includes(me), b = $('ttlBtn'), n = settings.ttl | 0;
-  b.style.display = dm ? 'flex' : 'none'; b.textContent = '⏱ ' + (n ? ttlLabel(n) : 'Off'); b.classList.toggle('on', n > 0);
+  b.style.display = dm && (vipOK() || n > 0) ? 'flex' : 'none'; b.textContent = '⏱ ' + (n ? ttlLabel(n) : 'Off'); b.classList.toggle('on', n > 0);
 }
 let expSeen = 0, sweeping = false;
 function sweepExpired(){
@@ -709,7 +767,7 @@ onAuthStateChanged(auth, async user => {
   let gFirst = true; const mention = new RegExp('@' + me.replace(/[^\w]/g, '\\$&') + '(?!\\w)', 'i');
   unsubs.push(onSnapshot(query(collection(db,'group'), orderBy('ts','desc'), limit(1)), s => {
     if (gFirst) { gFirst = false; return; }
-    s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump('group'); ding(); } if (m.from !== me && mention.test(m.text || '')) alertUser(nm(m.from) + ' mentioned you', m.text, 'group', ''); } });
+    s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump('group'); if (!isMutedMe('group')) ding(); } if (m.from !== me && mention.test(m.text || '')) alertUser(nm(m.from) + ' mentioned you', m.text, 'group', ''); } });
   }, () => {}));
   // incoming voice calls
   unsubs.push(onSnapshot(query(collection(db,'calls'), where('to','==',me), where('status','==','ringing')),
@@ -764,11 +822,12 @@ function watchDMs(list){
     const id = [me,u].sort().join('__'); if (dmWatch.has(id)) return; let first = true;
     dmWatch.set(id, onSnapshot(query(collection(db,'dms',id,'messages'), orderBy('ts','desc'), limit(1)), s => {
       if (first) { first = false; return; }
-      s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump(id); ding(); } if (m.from !== me) alertUser(nm(m.from) + ' (private)', m.text, 'dm', id); } });
+      s.docChanges().forEach(c => { if (c.type === 'added') { const m = c.doc.data(); if (m.from !== me) { bump(id); if (!isMutedMe(id)) ding(); } if (m.from !== me) alertUser(nm(m.from) + ' (private)', m.text, 'dm', id); } });
     }, () => {}));
   });
 }
 function alertUser(title, body, kind, id){
+  if (isMutedMe(kind === 'group' ? 'group' : id)) return;                     // muted for me
   if (!document.hidden && chat.kind === kind && chat.id === id) return;       // already looking at it
   toast(title + ': ' + body.slice(0, 80));
   if (WORKER_URL && localStorage.getItem('fcmToken')) return;                  // real push already shows it
@@ -794,7 +853,7 @@ const ago = t => { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) re
 /* presence */
 const isOnline = u => { const p = presence[u]; return !!(p && p.online && Date.now() - p.t < 90000); };
 function beat(on){ if (!me || !auth.currentUser) return; setDoc(doc(db,'presence',me), {online:on, t:serverTimestamp()}).catch(() => {}); }
-function updateHeader(){
+function updateHeader(){ try { refreshMuteBtn(); } catch {}
   const s = $('chatSub'); s.textContent = ''; s.className = '';
   if (chat.kind !== 'dm' || !chat.id.split('__').includes(me)) return;
   const peer = chat.id.split('__').find(x => x !== me), p = presence[peer];
@@ -1396,10 +1455,11 @@ function ding(force){
 function showSound(){ showSettings('alerts'); }
 
 /* message effects: /confetti hello. Admin-only effects need Admin ON (the rules enforce this too) */
-const FX_PUB = ['confetti','fire','matrix','hearts','snow','fireworks','rain','balloons','sparkles','bubbles','petals','disco','galaxy','rainbow','bokeh','lasers','partypop','ripple','shootingstars','laugh'];
-const FX_VIP = ['goldrain','diamonds','royal','supernova','aurora'];
-const FX_ADM = ['lightning','quake','glitch','blackout','meteors','shockwave','blackhole','thunderstorm','inferno','hammer','alarm','warp'];
-const FX_ALL = [...FX_PUB, ...FX_VIP, ...FX_ADM];
+const FX_PUB = ['confetti','fire','matrix','hearts','snow','fireworks','rain','balloons','sparkles','bubbles','petals','disco','galaxy','rainbow','bokeh','lasers','partypop','ripple','shootingstars','laugh','stars','pulse','leaves'];
+const FX_VIP = ['goldrain','diamonds','royal','supernova','aurora','neonrain','prismburst','halo'];
+const FX_ADM = ['lightning','quake','glitch','blackout','meteors','shockwave','blackhole','thunderstorm','inferno','hammer','alarm','warp','redalert','tornado'];
+const FX_SUP = ['apocalypse','heavenfall','singularity'];      // super admin only
+const FX_ALL = [...FX_PUB, ...FX_VIP, ...FX_ADM, ...FX_SUP];
 // premium message styles: /gold hello  (combine with one effect: /fireworks /gold hello)
 const ST_PUB = ['rgb','neon','flame','static','shout','whisper','spoiler','bounce','retro','frost'];
 const ST_VIP = ['gold','regal','gem','holo','crown','prism'];
@@ -1407,8 +1467,8 @@ const ST_ADM = ['banner','alert','terminal','stamp','godmode'];
 const ST_ALL = [...ST_PUB, ...ST_VIP, ...ST_ADM];
 const vipOK = () => isAdmin || isVip(me);
 const admFxOK = () => adm();
-const tierOf = n => (FX_PUB.includes(n) || ST_PUB.includes(n)) ? 'pub' : (FX_VIP.includes(n) || ST_VIP.includes(n)) ? 'vip' : 'adm';
-const tierOK = t => t === 'pub' || (t === 'vip' && vipOK()) || (t === 'adm' && admFxOK());
+const tierOf = n => (FX_PUB.includes(n) || ST_PUB.includes(n)) ? 'pub' : (FX_VIP.includes(n) || ST_VIP.includes(n)) ? 'vip' : FX_SUP.includes(n) ? 'sup' : 'adm';
+const tierOK = t => t === 'pub' || (t === 'vip' && vipOK()) || (t === 'adm' && admFxOK()) || (t === 'sup' && isSuper && adm());
 function parseLead(text){
   let fx = '', st = '', v = text, m, any = false;
   while ((m = v.match(/^\/(\w+)(?:\s+|$)([\s\S]*)$/))) { const n = m[1].toLowerCase();
@@ -1423,8 +1483,8 @@ function setLead(kind, name){
 function showFxPicker(){
   const b = openModal('Effects & message styles', 'fxpick');
   b.append(h('p', {class:'hint', text:'Tap one to add it to your message. Combine one effect with one style, e.g.  /fireworks /gold Happy birthday'}));
-  [['Everyone', 'pub', FX_PUB, ST_PUB], ['👑 VIP premium', 'vip', FX_VIP, ST_VIP], ['🛡 Admin power', 'adm', FX_ADM, ST_ADM]].forEach(([title, tier, fxs, sts]) => {
-    const ok = tierOK(tier); if (tier === 'adm' && !ok) return;
+  [['Everyone', 'pub', FX_PUB, ST_PUB], ['👑 VIP premium', 'vip', FX_VIP, ST_VIP], ['🛡 Admin power', 'adm', FX_ADM, ST_ADM], ['⚡ Super admin', 'sup', FX_SUP, []]].forEach(([title, tier, fxs, sts]) => {
+    const ok = tierOK(tier); if ((tier === 'adm' || tier === 'sup') && !ok) return;
     const chip = (kind, n) => h('button', {class:'chip' + (ok ? '' : ' lock'), text:(ok ? '' : '🔒 ') + (kind === 'fx' ? '✨ ' : '🎨 ') + n,
       onclick: () => { if (!ok) return toast('👑 VIP-only. Ask the admin for VIP.'); closeModal(); setLead(kind, n); if (kind === 'fx') playFx(n); }});
     b.append(h('div', {class:'sec'}, h('h4', {text:title}), h('div', {class:'chips'}, fxs.map(n => chip('fx', n)), sts.map(n => chip('st', n)))));
@@ -1671,6 +1731,51 @@ function playFx(name){
       ctx.lineWidth = 3; for (let i = 0; i < 9; i++) { const k = ((t/700) + i/9) % 1; ctx.strokeStyle = 'rgba(' + (80 + i*15) + ',200,255,' + ((1 - k)*.7*fade) + ')'; ctx.beginPath(); ctx.arc(cx, cy, k*k*mx, 0, 7); ctx.stroke(); }
       ctx.lineWidth = 2; S.forEach(s => { s.d += s.v*(1 + s.d*5); if (s.d > 1) { s.d = R(0,.08); s.a = R(0,6.283); } const r1 = s.d*mx, r0 = Math.max(0, s.d - s.v*9)*mx;
         ctx.strokeStyle = 'rgba(190,230,255,' + (fade*Math.min(1, s.d*3)) + ')'; ctx.beginPath(); ctx.moveTo(cx + Math.cos(s.a)*r0, cy + Math.sin(s.a)*r0); ctx.lineTo(cx + Math.cos(s.a)*r1, cy + Math.sin(s.a)*r1); ctx.stroke(); }); };
+  } else if (name === 'stars') {
+    dur = 3600; const S = Array.from({length:120}, () => ({x:R(0,W), y:R(0,H), r:R(1,3), p:R(0,6)}));
+    draw = t => { const f = Math.min(1, t/400, (dur - t)/600); S.forEach(q => { ctx.fillStyle = 'rgba(255,255,220,' + (f*(.5 + .5*Math.sin(t/200 + q.p))) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); }); };
+  } else if (name === 'pulse') {
+    dur = 2600;
+    draw = t => { for (let i = 0; i < 4; i++) { const k = ((t/900) + i/4) % 1; ctx.strokeStyle = 'hsla(' + (300 + i*30) + ',100%,60%,' + ((1 - k)*.8) + ')'; ctx.lineWidth = 6*(1 - k) + 1; ctx.beginPath(); ctx.arc(W/2, H*.85, k*Math.hypot(W, H)*.7, 0, 7); ctx.stroke(); } };
+  } else if (name === 'leaves') {
+    dur = 4500; const cols = ['#e8832a','#c0392b','#d4a017','#7a9a2a'], L = Array.from({length:70}, () => ({x:R(0,W), y:R(-H,0), v:R(1.5,3.5), r:R(0,6), vr:R(-.08,.08), s:R(7,13), c:cols[Math.floor(R(0,4))], ph:R(0,6)}));
+    draw = () => L.forEach(l => { l.y += l.v; l.r += l.vr; ctx.fillStyle = l.c; ctx.beginPath(); ctx.ellipse(l.x + Math.sin(l.y/50 + l.ph)*28, l.y, l.s, l.s*.5, l.r, 0, 7); ctx.fill(); });
+  } else if (name === 'neonrain') {
+    dur = 3600; const P = Array.from({length:150}, () => ({x:R(0,W), y:R(-H,H), v:R(12,24), l:R(16,40), h:R(160,330)}));
+    draw = () => { ctx.lineWidth = 2; ctx.globalCompositeOperation = 'lighter'; P.forEach(q => { q.y += q.v; if (q.y > H + 40) { q.y = R(-200,0); q.x = R(0,W); } ctx.strokeStyle = 'hsla(' + q.h + ',100%,60%,.8)'; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y - q.l); ctx.stroke(); }); ctx.globalCompositeOperation = 'source-over'; };
+  } else if (name === 'prismburst') {
+    dur = 2600;
+    draw = t => { const k = Math.min(1, t/1800), f = 1 - Math.max(0, (t - 1800)/800); ctx.lineWidth = 4;
+      for (let i = 0; i < 48; i++) { const a = i/48*6.283 + t/2000, r0 = k*H*.15, r1 = k*Math.hypot(W, H)*.55; ctx.strokeStyle = 'hsla(' + (i*7.5) + ',100%,60%,' + (.7*f) + ')'; ctx.beginPath(); ctx.moveTo(W/2 + Math.cos(a)*r0, H/2 + Math.sin(a)*r0); ctx.lineTo(W/2 + Math.cos(a)*r1, H/2 + Math.sin(a)*r1); ctx.stroke(); } };
+  } else if (name === 'halo') {
+    dur = 3200;
+    draw = t => { const f = Math.min(1, t/500, (dur - t)/700), g = ctx.createRadialGradient(W/2, H/2, Math.min(W, H)*.25, W/2, H/2, Math.hypot(W, H)*.55); g.addColorStop(0, 'rgba(255,215,100,0)'); g.addColorStop(1, 'rgba(255,215,100,' + (.55*f*(.8 + .2*Math.sin(t/180))) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+  } else if (name === 'redalert') {
+    dur = 3000;
+    draw = t => { const f = .5 + .5*Math.sin(t/160); ctx.fillStyle = 'rgba(255,0,0,' + ((.12 + .2*f)*Math.min(1, (dur - t)/500)) + ')'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,80,80,' + (.4 + .5*f) + ')'; ctx.font = 'bold ' + Math.min(W/12, 56) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚠ ADMIN ALERT ⚠', W/2, H*.18); };
+  } else if (name === 'tornado') {
+    dur = 3800; const P = Array.from({length:260}, () => ({a:R(0,6.283), y:R(0,1), s:R(.03,.08)}));
+    draw = t => { const f = Math.min(1, t/500, (dur - t)/600); ctx.fillStyle = 'rgba(200,210,230,' + (.8*f) + ')';
+      P.forEach(q => { q.a += q.s*3; const rad = 20 + q.y*Math.min(W, H)*.35; ctx.beginPath(); ctx.arc(W/2 + Math.cos(q.a)*rad + Math.sin(t/400 + q.y*3)*40, q.y*H, 2.5, 0, 7); ctx.fill(); }); };
+  } else if (name === 'apocalypse') {
+    dur = 4600; const a0 = $('app'); a0.classList.remove('quake','glitch'); void a0.offsetWidth; a0.classList.add('quake'); setTimeout(() => a0.classList.remove('quake'), 900);
+    const F = Array.from({length:40}, () => ({x:R(0,W), y:R(-H,0), vx:R(-3,-1), vy:R(6,12), r:R(8,20)}));
+    draw = t => { const f = Math.min(1, t/500, (dur - t)/800); ctx.fillStyle = 'rgba(60,0,0,' + (.65*f) + ')'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+      F.forEach(b => { b.x += b.vx; b.y += b.vy; if (b.y > H + 40) { b.y = R(-300,0); b.x = R(0, W + 200); } const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r*2.5);
+        g.addColorStop(0, 'rgba(255,230,120,' + f + ')'); g.addColorStop(.4, 'rgba(255,90,0,' + (.7*f) + ')'); g.addColorStop(1, 'rgba(255,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r*2.5, 0, 7); ctx.fill(); });
+      ctx.globalCompositeOperation = 'source-over'; };
+  } else if (name === 'heavenfall') {
+    dur = 5000;
+    draw = t => { const f = Math.min(1, t/700, (dur - t)/1000); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 9; i++) { const x = W*(i + .5)/9, w = 30 + 20*Math.sin(t/500 + i), g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,245,200,' + (.5*f) + ')'); g.addColorStop(1, 'rgba(255,245,200,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w/3, 0); ctx.lineTo(x + w/3, 0); ctx.lineTo(x + w*2*Math.sin(t/900 + i), H); ctx.lineTo(x - w*2, H); ctx.fill(); }
+      ctx.globalCompositeOperation = 'source-over'; };
+  } else if (name === 'singularity') {
+    dur = 3400;
+    draw = t => { const k = Math.min(1, t/2400); ctx.fillStyle = 'rgba(0,0,0,' + (.8*Math.min(1, t/400)*Math.min(1, (dur - t)/500)) + ')'; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 6; i++) { const r = (1 - k)*Math.hypot(W, H)*.55*(1 - i*.12); ctx.strokeStyle = 'hsla(' + (270 + i*20) + ',100%,65%,' + (.9 - i*.1) + ')'; ctx.lineWidth = 3 + (1 - k)*6; ctx.beginPath(); ctx.arc(W/2, H/2, Math.max(2, r), 0, 7); ctx.stroke(); }
+      if (t > 2400 && t < 2650) { ctx.fillStyle = 'rgba(255,255,255,' + (1 - (t - 2400)/250) + ')'; ctx.fillRect(0, 0, W, H); } };
   } else return;
   const step = now => { const t = Math.max(0, now - t0); ctx.clearRect(0, 0, W, H); draw(t); if (t < dur) playFx.raf = requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H); };
   playFx.raf = requestAnimationFrame(step);
@@ -1812,12 +1917,12 @@ $('unpinBtn').onclick = () => setSet({pin: deleteField()}, 'unpin', '');
 function render(){
   const box = $('msgs'), top = box.scrollTop, near = box.scrollHeight - top - box.clientHeight < 80, part = canSendIn(chat.kind, chat.id);
   const lastD = lastDocs[lastDocs.length - 1], lastId = lastD ? lastD.id : '', newMsg = !!(lastId && lastRenderedId && lastId !== lastRenderedId);
-  box.innerHTML = ''; let lastDay = '';
+  box.innerHTML = ''; box.classList.toggle('dm', chat.kind === 'dm'); let lastDay = '', prevMsg = null;
   lastDocs.forEach(d => {
     const m = d.data(), mine = m.from === me, gone = !!m.deleted, el = document.createElement('div');
     if (m.exp && tms(m.exp) <= Date.now()) return;              // disappeared message
     const dt = m.ts ? m.ts.toDate() : new Date(), day = dt.toDateString();
-    if (day !== lastDay) { lastDay = day; box.append(h('div', {class:'dsep', text:dayLabel(dt)})); }
+    if (day !== lastDay) { lastDay = day; prevMsg = null; box.append(h('div', {class:'dsep', text:dayLabel(dt)})); }
     el.className = 'msg' + (mine ? ' mine' : '') + (openMsg === d.id ? ' open' : ''); el.dataset.id = d.id;
     if (m.st && !gone && ST_ALL.includes(m.st)) el.classList.add('st-' + m.st);
     const who = document.createElement('b'); who.textContent = nm(m.from);
@@ -1867,6 +1972,7 @@ function render(){
         const pv = h('span', {class:'picker vp'}); RXV.forEach(([k, e]) => { const bt = mk(e, vipOK() ? 'VIP reaction' : '👑 VIP-only reaction', () => vipOK() ? react(d, m, k) : toast('👑 VIP-only reaction')); bt.classList.add('vx'); if (!vipOK()) bt.style.opacity = '.4'; pv.append(bt); }); a.append(pv);
         a.append(mk(icon('reply'), 'Reply', () => startReply(d.id, m)));
         a.append(mk(starred.has(d.id) ? icon('starOn') : icon('star'), starred.has(d.id) ? 'Remove from saved' : 'Save message', () => toggleStar(d, m)));
+        if (!mine) a.append(mk('⚑', 'Report this message', () => reportMsg(d, m)));
         const canOwn = mine && !String(m.text).startsWith('📞') && (adm() || (m.ts && Date.now() - tms(m.ts) < EDIT_MS));
         if (canOwn) { a.append(mk(icon('edit'), 'Edit', () => startEdit(d, m))); a.append(mk(icon('unsend'), 'Unsend', () => unsend(d, m))); }
       }
@@ -1879,7 +1985,9 @@ function render(){
     el.onclick = ev => { if (ev.target.closest('a')) return; openMsg = openMsg === d.id ? null : d.id; box.querySelectorAll('.msg').forEach(x => x.classList.toggle('open', x.dataset.id === openMsg)); };
     if (can('delmsg') && canTarget(m.from)) { const x = document.createElement('button'); x.className='del'; x.textContent='✕';
       x.onclick = ev => { ev.stopPropagation(); deleteDoc(d.ref); logAudit('delete-message', nm(m.from) + ': ' + (gone ? '[unsent]' : String(m.text).slice(0, 60))); }; el.append(x); }
-    box.append(el);
+    if (prevMsg && prevMsg.from === m.from && !m.st && !prevMsg.st && !m.stk && !prevMsg.stk && Math.abs(tms(m.ts) - tms(prevMsg.ts)) < 300000) el.classList.add('cont');
+    el.style.setProperty('--nc', 'hsl(' + [...String(m.from)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7) + ',75%,60%)');
+    box.append(el); prevMsg = m;
   });
   const mineNew = newMsg && lastD.data().from === me;
   if (justOpened || near || mineNew) { box.scrollTop = box.scrollHeight; if (lastDocs.length) justOpened = false; newBelow = 0; }
@@ -1890,6 +1998,7 @@ function render(){
 }
 
 function openChat(kind, id, label){
+  if (matchMedia('(max-width:760px)').matches) $('app').classList.add('inchat');
   chat = {kind, id, label}; $('chatTitle').textContent = label; drawMembers();
   const canSend = canSendIn(kind, id);
   $('callBtn').style.display = (kind === 'dm' && id.split('__').includes(me)) ? 'flex' : 'none';
@@ -1981,6 +2090,7 @@ $('stkBtn').onclick = showStickers; $('toyBtn').onclick = showToys;
 $('plusBtn').onclick = e => { e.stopPropagation(); const m = $('plusMenu'), o = !m.classList.contains('open'); m.classList.toggle('open', o); $('plusBtn').classList.toggle('on', o); };
 $('plusMenu').addEventListener('click', e => { if (e.target.closest('button')) { $('plusMenu').classList.remove('open'); $('plusBtn').classList.remove('on'); } });
 $('ttlBtn').onclick = () => {
+  if (!vipOK()) return toast('Only VIPs, admins and the super admin can change disappearing messages');
   const b = openModal('Disappearing messages', 'ttl');
   b.append(h('p', {class:'hint', text:'New messages in this private chat vanish for both of you after the time you pick. Messages already sent stay.'}));
   TTLS.forEach(([n, l]) => b.append(h('button', {class:'opt' + ((settings.ttl | 0) === n ? ' on' : ''), text:l, onclick: async () => {
@@ -1996,6 +2106,7 @@ function drawTypBtn(){ const b = $('typBtn'); b.textContent = '⌨ My typing is 
 $('typBtn').onclick = () => { localStorage.setItem('adminTyping', typingShown() ? '0' : '1'); drawTypBtn();
   toast(typingShown() ? 'Others will see when you type' : 'Your typing is hidden from others'); };
 function applyAdminUI(fromToggle){
+  try { $('backupBtn').style.display = isSuper ? '' : 'none'; } catch {}
   const vipMe = !isAdmin && isVip(me);
   $('whoami').textContent = nm(me) + (adm() ? (isSuper ? ' (super admin)' : ' (admin)') : '') + (vipMe ? ' 👑 VIP' : ''); $('whoami').className = vipMe ? 'vipname' : '';
   const vis = (id, on) => { const e = $(id); if (e) e.style.display = on ? 'flex' : 'none'; };
@@ -2080,6 +2191,162 @@ async function memberGate(u){
   if (!p) { try { await setDoc(doc(db,'pending',u), {name:u, email:auth.currentUser.email.toLowerCase(), status:'pending', at:serverTimestamp()}); p = {name:u, status:'pending'}; } catch {} }
   return {ok:false, declined:!!(p && p.status === 'declined'), reason:p && p.reason, name:(p && p.name) || u};
 }
+/* ---------- offline banner + retry ---------- */
+const netState = () => { $('offBar').style.display = navigator.onLine ? 'none' : 'flex'; };
+addEventListener('online', async () => { try { await enableNetwork(db); } catch {} netState(); toast('Back online ✓'); });
+addEventListener('offline', netState);
+$('offRetry').onclick = async () => {
+  $('offRetry').textContent = 'Retrying…'; try { await disableNetwork(db); await enableNetwork(db); } catch {}
+  await new Promise(r => setTimeout(r, 800)); $('offRetry').textContent = 'Retry'; netState(); toast(navigator.onLine ? 'Connected ✓' : 'Still offline');
+};
+netState();
+
+/* ---------- mute this chat for me (only on this device) ---------- */
+const mutedList = () => { try { return JSON.parse(localStorage.getItem('muteMe_' + me) || '[]'); } catch { return []; } };
+const isMutedMe = k => mutedList().includes(k);
+function refreshMuteBtn(){ const b = $('muteMeBtn'); if (!b || !chat || !chat.kind) return; const gb = $('gameBtn'); if (gb) gb.style.display = (chat.kind === 'dm' && chat.id.split('__').includes(me)) ? '' : 'none'; const m = isMutedMe(readId()); b.textContent = m ? '🔕' : '🔔'; b.title = m ? 'Muted for you. Tap to unmute' : 'Mute alerts from this chat (only for you)'; }
+$('muteMeBtn').onclick = () => { const k = readId(), l = mutedList(), i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.push(k);
+  localStorage.setItem('muteMe_' + me, JSON.stringify(l)); refreshMuteBtn(); toast(i >= 0 ? 'Alerts on for this chat' : 'Muted for you. Phone push alerts may still appear'); };
+$('exportBtn').onclick = () => exportChat();
+
+/* ---------- report a message + admin Reports dashboard ---------- */
+async function reportMsg(d, m){
+  const why = prompt('Why are you reporting this message? (short reason)'); if (!why || !why.trim()) return;
+  try { await addDoc(collection(db,'reports'), {by:me, from:m.from, chat:readId(), mid:d.id, mp:d.ref.path, text:String(m.text || '').slice(0, 300), why:why.trim().slice(0, 300), at:serverTimestamp(), status:'open'}); toast('Reported. An admin will review it ✓'); }
+  catch (e) { toast('Report failed: ' + (e.code || e.message)); }
+}
+$('repBtn').onclick = async () => {
+  const b = openModal('Reports', 'reports'); b.append(h('p', {class:'hint', text:'Loading…'}));
+  try {
+    const s = await getDocs(query(collection(db,'reports'), orderBy('at','desc'), limit(100)));
+    if (modalKind !== 'reports') return; b.innerHTML = '';
+    if (!s.size) return b.append(h('p', {class:'hint', text:'No reports. 🎉'}));
+    s.docs.forEach(d => { const x = d.data(), open = x.status === 'open';
+      const row = h('div', {class:'hrow', style:open ? '' : 'opacity:.55'}, h('b', {text:(x.at ? x.at.toDate().toLocaleString() : '…') + ' · ' + nm(x.by) + ' reported ' + nm(x.from) + (open ? '' : ' · resolved')}), h('div', {text:'“' + x.text + '”'}), h('div', {class:'hint', text:'Reason: ' + x.why}));
+      const bar = h('div', {class:'row', style:'margin-top:6px'}); row.append(bar);
+      if (open) bar.append(h('button', {text:'Resolve', onclick: async () => { await updateDoc(d.ref, {status:'done'}); $('repBtn').click(); }}));
+      if (open && can('delmsg') && canTarget(x.from)) bar.append(h('button', {class:'btn-clear', text:'Delete message', onclick: async () => {
+        try { await deleteDoc(doc(db, ...x.mp.split('/'))); await updateDoc(d.ref, {status:'done'}); logAudit('report-delete', nm(x.from)); } catch (e) { toast('Failed: ' + e.code); } $('repBtn').click(); }}));
+      b.append(row); });
+  } catch (e) { b.innerHTML = ''; b.append(h('p', {class:'hint', text:'Could not load: ' + e.code})); }
+};
+
+/* ---------- delete my account ---------- */
+async function deleteMyAccount(pw){
+  const u = auth.currentUser; if (!u) return;
+  try {
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, pw));
+    try { const st = await getDocs(collection(db,'stars',me,'items')); for (const d of st.docs) await deleteDoc(d.ref); } catch {}
+    for (const r of [doc(db,'tokens',me), doc(db,'presence',me), doc(db,'users',me), doc(db,'approved',me)]) { try { await deleteDoc(r); } catch {} }
+    await deleteUser(u); ['theme','themeCfg','notifMode','fcmToken'].forEach(k => localStorage.removeItem(k)); location.reload();
+  } catch (e) { toast(['auth/wrong-password','auth/invalid-credential'].includes(e.code) ? 'Wrong password' : 'Could not delete: ' + (e.code || e.message)); }
+}
+$('acctBtn').onclick = () => {
+  const b = openModal('My account', 'acct');
+  b.append(h('div', {class:'sec'}, h('h4', {text:'Delete my account'}), h('p', {class:'hint', text:'Permanently deletes your login, profile and saved messages. Messages you already sent stay in the chats. This cannot be undone.'})));
+  if (isSuper) return b.append(h('p', {class:'hint', text:'The super admin account cannot be deleted here.'}));
+  if (isAdmin || isVip(me)) return b.append(h('p', {class:'hint', text:'You have a staff role. Ask the super admin to remove it first, then you can delete your account.'}));
+  const pw = h('input', {type:'password', placeholder:'Enter your password to confirm', autocomplete:'current-password'});
+  b.append(pw, h('button', {class:'btn-clear', style:'margin-top:8px', text:'Delete my account forever', onclick: () => deleteMyAccount(pw.value)}));
+};
+
+/* ---------- mini games (private chats): tic-tac-toe + rock-paper-scissors ---------- */
+let unsubGames = null;
+const TTT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]], RPS = {r:'✊ Rock', p:'✋ Paper', s:'✌ Scissors'};
+function closeGames(){ if (unsubGames) { unsubGames(); unsubGames = null; } }
+$('gameBtn').onclick = () => {
+  if (chat.kind !== 'dm' || !chat.id.split('__').includes(me)) return;
+  openModal('Mini games · ' + chat.label, 'games'); closeGames();
+  unsubGames = onSnapshot(query(collection(db,'games'), where('chat','==',chat.id)), sn => { if (modalKind !== 'games') return closeGames(); renderGames(sn.docs); }, e => toast('Games: ' + e.code));
+};
+async function newGame(type){
+  try { await addDoc(collection(db,'games'), {chat:chat.id, type, players:chat.id.split('__'), turn:me, board:'.........', picks:{}, status:'play', winner:'', at:Date.now()}); } catch (e) { toast('Could not start: ' + e.code); }
+}
+function renderGames(docs){
+  const b = $('mBody'); b.innerHTML = '';
+  b.append(h('div', {class:'row'}, h('button', {text:'➕ Tic-Tac-Toe', onclick:() => newGame('ttt')}), h('button', {text:'➕ Rock-Paper-Scissors', onclick:() => newGame('rps')})));
+  docs.map(d => ({d, g:d.data()})).sort((a, c) => c.g.at - a.g.at).slice(0, 6).forEach(({d, g}) => {
+    const other = g.players.find(u => u !== me), box = h('div', {class:'sec'});
+    const st = g.status === 'done' ? (g.winner === 'draw' ? '🤝 Draw' : g.winner === me ? '🏆 You won!' : '😢 ' + nm(g.winner) + ' won') : (g.type === 'ttt' ? (g.turn === me ? '👉 Your turn' : '⏳ ' + nm(g.turn) + '’s turn') : 'Pick one…');
+    box.append(h('h4', {text:(g.type === 'ttt' ? 'Tic-Tac-Toe' : 'Rock-Paper-Scissors') + ' · vs ' + nm(other) + ' · ' + st}));
+    if (g.type === 'ttt') {
+      const grid = h('div', {style:'display:grid;grid-template-columns:repeat(3,64px);gap:6px'});
+      [...g.board].forEach((c, i) => grid.append(h('button', {style:'height:64px;font-size:28px;padding:0', text:c === '.' ? '' : c, onclick:() => tttMove(d, g, i)})));
+      box.append(grid);
+    } else {
+      const mine = (g.picks || {})[me];
+      box.append(h('div', {class:'row'}, ...Object.entries(RPS).map(([k, l]) => h('button', {class:'opt' + (mine === k ? ' on' : ''), style:'width:auto;margin:0', text:l, onclick:() => rpsPick(d, g, k)}))));
+      if (g.status === 'done') box.append(h('p', {class:'hint', text:g.players.map(u => nm(u) + ': ' + RPS[g.picks[u]]).join('   ')}));
+      else if (mine) box.append(h('p', {class:'hint', text:'Waiting for ' + nm(other) + '…'}));
+    }
+    box.append(h('button', {class:'btn-clear', style:'margin-top:8px;padding:3px 10px;font-size:11px', text:'Delete game', onclick:() => deleteDoc(d.ref)}));
+    b.append(box);
+  });
+}
+async function tttMove(d, g, i){
+  if (g.status !== 'play' || g.turn !== me || g.board[i] !== '.') return;
+  const mark = g.players[0] === me ? 'X' : 'O', bd = g.board.slice(0, i) + mark + g.board.slice(i + 1), win = TTT_LINES.some(l => l.every(k => bd[k] === mark)), full = !bd.includes('.'), next = g.players.find(u => u !== me);
+  try { await updateDoc(d.ref, win || full ? {board:bd, status:'done', winner:win ? me : 'draw', turn:next} : {board:bd, turn:next}); } catch (e) { toast('Move failed: ' + e.code); }
+}
+async function rpsPick(d, g, k){
+  if (g.status !== 'play' || (g.picks || {})[me]) return;
+  const other = g.players.find(u => u !== me), o = (g.picks || {})[other], upd = {['picks.' + me]:k};
+  if (o) { upd.status = 'done'; upd.winner = o === k ? 'draw' : ({r:'s', s:'p', p:'r'}[k] === o ? me : other); }
+  try { await updateDoc(d.ref, upd); } catch (e) { toast('Pick failed: ' + e.code); }
+}
+
+/* ---------- bans dashboard ---------- */
+$('bansBtn').onclick = async () => {
+  const b = openModal('Bans', 'bans'); b.append(h('p', {class:'hint', text:'Loading…'}));
+  try {
+    const sn = await getDocs(collection(db,'bans')); if (modalKind !== 'bans') return; b.innerHTML = '';
+    if (!sn.size) return b.append(h('p', {class:'hint', text:'Nobody is banned. 🎉'}));
+    sn.docs.forEach(d => { const x = d.data(), u = d.id, left = x.until ? Math.max(0, Math.round((x.until - Date.now()) / 60000)) : 0;
+      b.append(h('div', {class:'hrow'}, h('b', {text:nm(u) + ' (@' + u + ')'}), h('div', {text:(x.until ? (left > 0 ? left + ' min left' : 'expired') : 'permanent') + ' · by ' + nm(x.by) + ' · ' + new Date(x.at).toLocaleString()}),
+        h('div', {class:'hint', text:'Reason: ' + (x.reason || '—')}), h('button', {style:'margin-top:6px', text:'Unban', onclick: async () => { await unbanUser(u); $('bansBtn').click(); }}))); });
+  } catch (e) { b.innerHTML = ''; b.append(h('p', {class:'hint', text:'Could not load: ' + e.code})); }
+};
+
+/* ---------- backup (super admin): downloads the group chat + admin data as JSON. Private chats are NOT included ---------- */
+$('backupBtn').onclick = async () => {
+  if (!isSuper) return toast('Super admin only');
+  toast('Preparing backup…'); const out = {exportedAt:new Date().toISOString(), note:'Private chats are not included'};
+  for (const [k, q] of [['group', query(collection(db,'group'), orderBy('ts','asc'))], ['users', collection(db,'users')], ['roles', collection(db,'roles')], ['bans', collection(db,'bans')], ['reports', collection(db,'reports')], ['audit', collection(db,'audit')]]) {
+    try { out[k] = (await getDocs(q)).docs.map(d => ({id:d.id, ...d.data()})); } catch (e) { out[k] = 'unavailable: ' + e.code; }
+  }
+  const txt = JSON.stringify(out, function (k, v) { const o = this[k]; return o && typeof o.toDate === 'function' ? o.toDate().toISOString() : v; }, 1);
+  const a = h('a', {href:URL.createObjectURL(new Blob([txt], {type:'application/json'})), download:'chat-backup-' + new Date().toISOString().slice(0, 10) + '.json'});
+  document.body.append(a); a.click(); a.remove(); logAudit('backup', ''); toast('Backup downloaded ✓');
+};
+
+/* ---------- load & cost monitor ---------- */
+$('loadBtn').onclick = async () => {
+  const b = openModal('Load & cost monitor', 'load'); b.append(h('p', {class:'hint', text:'Counting…'}));
+  const cnt = async c => { try { return (await getCountFromServer(collection(db, c))).data().count; } catch { return '?'; } };
+  const [grp, usr, rep, aud, ban] = await Promise.all(['group','users','reports','audit','bans'].map(cnt));
+  if (modalKind !== 'load') return; b.innerHTML = '';
+  const row = (a, c) => h('tr', {}, h('td', {text:a}), h('td', {text:String(c)}));
+  b.append(h('div', {class:'tbl-wrap'}, h('table', {class:'tbl'}, row('Online now', Object.keys(presence).filter(isOnline).length), row('Members', usr), row('Group messages', grp), row('Reports (all)', rep), row('Audit-log entries', aud), row('Active bans', ban))),
+    h('div', {class:'sec'}, h('h4', {text:'Firebase free plan (Spark): daily limits'}), h('p', {class:'hint', text:'50,000 document reads · 20,000 writes · 20,000 deletes per day, and 1 GiB stored. Exact usage and any cost are only shown in the Firebase console.'}),
+      h('div', {class:'row'}, h('button', {text:'Firebase usage', onclick:() => open('https://console.firebase.google.com/project/chat-68d6a/usage', '_blank', 'noopener')}), h('button', {text:'Cloudflare', onclick:() => open('https://dash.cloudflare.com/', '_blank', 'noopener')}))));
+};
+
+/* ---------- layout: header menu + mobile back button ---------- */
+(() => {
+  const bar = document.querySelector('.tool-bar'), sheet = h('div', {id:'menuSheet'}), scrim = h('div', {id:'menuScrim'});
+  const mb = h('button', {id:'menuBtn', class:'btn-back hbtn', title:'Menu', text:'☰'});
+  ['musicBtn','ytBtn','starsBtn','setBtn','notifBtn','acctBtn','legalBtn'].forEach(id => $(id) && sheet.append($(id)));
+  sheet.append(h('hr')); if ($('outBtn')) sheet.append($('outBtn'));
+  bar.append(mb); document.body.append(scrim, sheet);
+  const set = on => { sheet.classList.toggle('open', on); scrim.classList.toggle('open', on); };
+  mb.onclick = () => set(!sheet.classList.contains('open')); scrim.onclick = () => set(false);
+  sheet.addEventListener('click', e => { if (e.target.closest('button')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  const ch = $('chatTitle').closest('.panel-header'), bb = h('button', {id:'backBtn', class:'btn-back', title:'Back to chats', text:'←'});
+  ch.prepend(bb); $('callBtn').parentElement.classList.add('chatacts');
+  bb.onclick = () => $('app').classList.remove('inchat');
+})();
+
 /* ---------- legal: terms, privacy, licence, credits ---------- */
 const LEGAL = {"terms": {"title": "Terms of Use", "sections": [["1. Acceptance and eligibility", ["These Terms apply to your use of this private chat website (the “Service”), operated by SHAUN JOSEPH (the “Owner”). By signing up or using the Service you agree to them and to the Privacy Notice. If you do not agree, do not use the Service.", "The Service is meant for people aged 18 and over. New accounts are only active after an administrator approves them, and the Owner may refuse or remove any account."]], ["2. Your account", ["Choose a username you are allowed to use and keep your password private. You are responsible for what happens under your account. One account per person. Administrators may rename, restrict, suspend or remove accounts that break these Terms."]], ["3. Acceptable use", ["You must not post or send anything that is illegal, threatening, harassing, hateful, defamatory, obscene or that exploits or endangers children (this is strictly prohibited and may be reported to the authorities). You must not spam, share malware, impersonate others, share other people’s private information without their consent, or infringe anyone’s intellectual property.", "You must not try to access other people’s accounts or data, bypass or attack the Service’s security (including authentication, App Check, security rules and rate limits), use bots or scripts to sign up or scrape, or overload the Service."]], ["4. Your content", ["You keep ownership of your content. You give the Owner a non-exclusive, worldwide, royalty-free permission to store, copy, transmit and display your content, only as needed to run the Service for you and the other people in the chat. You confirm that you have the right to share what you post.", "Group messages are visible to every approved member. Private messages are visible to the people in that chat and to the moderators described in section 5."]], ["5. Moderation and monitoring", ["Administrators and moderators (“VIPs”) can use powers such as locking or slowing a chat, muting, warning, banning, pinning, deleting messages, and posting announcements. Only the super admin can force a person’s icon.", "For safety and moderation, the super admin can read private chats. A VIP can do so only if the super admin has given that power, and never for chats that involve an administrator. Original copies of unsent messages and edit histories are kept and can be seen by moderators with that power. Moderation actions are recorded in an audit log."]], ["6. Third-party content and calls", ["Embedded YouTube and Spotify players, search and other third-party features are provided by those companies and are covered by their own terms and privacy policies. Voice calls are sent between users’ devices, using a relay server when a direct connection is not possible. Do not record a call unless you have everyone’s consent where the law requires it."]], ["7. Availability and changes", ["The Service is provided free, as is and as available. It may change, stop or lose data at any time without notice."]], ["8. Suspension and termination", ["The Owner may suspend or end your access at any time, especially if you break these Terms. You may ask for your account to be deleted by contacting the Owner. Messages you already sent may remain in chats unless you ask for their removal."]], ["9. Intellectual property and copyright complaints", ["The website, its code and its design belong to the Owner and are protected by copyright. If you believe content on the Service infringes your copyright, contact the Owner with: your name and contact details; a description of the work; where the content appears; and a statement that you are the owner or authorised to act. The Owner will review it and remove content found to be infringing."]], ["10. Disclaimer and limitation of liability", ["To the fullest extent permitted by law, the Service is provided without warranties of any kind, and the Owner is not liable for indirect or consequential loss, loss of data, or for content posted by users. Nothing in these Terms excludes liability that cannot be excluded under law."]], ["11. Grievances", ["To report a problem, abusive content or a privacy concern, contact the Owner. Contact: message the site administrator (SHAUN JOSEPH) in the chat, or use the contact details on the GitHub profile that hosts this project. The Owner will respond within a reasonable time."]], ["12. Governing law and changes", ["These Terms are governed by the laws of India, and the courts of competent jurisdiction in India can hear disputes. The Terms may be updated; the date at the top shows the latest version, and continuing to use the Service after a change means you accept it."]]]}, "privacy": {"title": "Privacy Notice", "sections": [["1. Who is responsible", ["This Privacy Notice explains how SHAUN JOSEPH (the “Owner”, who decides how and why your data is used) handles personal data on this private chat website. It is written to follow the Digital Personal Data Protection Act, 2023 (India) and applies together with the Terms of Use."]], ["2. What data is collected", ["Account: your username (stored as a technical login address in the form username@chat.local), your password (managed by Firebase Authentication; the Owner cannot read it), your display name, and your join request with its status and time.", "Profile and settings: your icon, theme and appearance choices, role (admin or VIP), friend requests and friends, saved messages, and other preferences.", "Messages and activity: group and private messages, replies, reactions, effects, edits and edit history, copies of unsent messages, times sent, read markers, typing status, and online or last-seen status.", "Notifications and calls: your device’s push notification token if you enable notifications, and call set-up data. Call audio travels between devices (or through a relay server) and is not recorded by the Owner.", "Security and moderation: mutes, bans, warnings, audit-log entries, and risk signals processed by Google App Check and reCAPTCHA to stop bots.", "On your device: drafts, theme, notification mode and similar preferences are kept in your browser’s local storage. The Service does not use advertising cookies."]], ["3. Why the data is used", ["To run the chat, sign you in, deliver messages and notifications, keep the Service safe, moderate behaviour, prevent abuse and bots, and meet legal obligations. Data is not sold and is not used for advertising."]], ["4. Consent", ["By signing up and ticking the agreement box, you consent to this use of your data. You can withdraw consent by asking for your account to be deleted; this does not affect processing already done."]], ["5. Who can see your data", ["Group messages: all approved members. Private messages: the people in the chat. The super admin can read private chats for safety and moderation. A VIP can do so only if the super admin has granted that power, and never for chats that involve an administrator. Moderators with the right powers can see unsent originals, edit history, activity and logs."]], ["6. Service providers", ["Google Firebase (Authentication, Firestore database, Cloud Messaging) stores and delivers the data on Google’s servers, which may be outside India. Google App Check and reCAPTCHA Enterprise check that requests come from the real site. Cloudflare Workers relays notifications, YouTube searches and call credentials and may keep request logs. A relay provider (Metered) helps connect voice calls when needed.", "YouTube and Spotify players appear when you open those panels and may collect data under their own policies. YouTube search uses YouTube API Services, so the YouTube Terms of Service (https://www.youtube.com/t/terms) and the Google Privacy Policy (https://policies.google.com/privacy) also apply."]], ["7. How long data is kept", ["Data is kept while your account exists and while it is needed for the Service, moderation and security. Messages may remain in chats after an account is deleted (shown under the old name) unless their removal is requested. Audit logs are kept until an administrator clears them."]], ["8. Your rights", ["Under the DPDP Act, 2023 you can ask for a summary of your personal data, ask for it to be corrected or erased, withdraw consent, nominate someone to act for you, and make a complaint about how your data is handled. Contact the Owner to use these rights."]], ["9. Children", ["The Service is for people aged 18 and over and is not meant for children. If the Owner learns that a child has an account, the account and its data will be removed."]], ["10. Security", ["The Service uses Firebase security rules, App Check, administrator approval of new accounts and encrypted connections. No system is completely secure, and the Owner will respond to any data breach as the law requires."]], ["11. Changes and contact", ["This notice may be updated; the date at the top shows the latest version. Contact: message the site administrator (SHAUN JOSEPH) in the chat, or use the contact details on the GitHub profile that hosts this project."]]]}, "notices": {"title": "Third-party notices", "sections": [["Ownership of this project", ["The code, design, themes, effects, security rules, Worker and documentation of this project are © 2026 SHAUN JOSEPH. All rights reserved."]], ["Firebase JavaScript SDK", ["Version 10.12.2 (app, auth, firestore, messaging, app-check), © Google LLC, licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). It is loaded from Google’s CDN (www.gstatic.com) and is not copied into this project. If you ever bundle or redistribute it, include its licence and notices."]], ["Google and Firebase services", ["Firebase Authentication, Firestore, Cloud Messaging and App Check are used under the Firebase terms (https://firebase.google.com/terms). Google reCAPTCHA Enterprise is used under the Google terms (https://policies.google.com/terms) and privacy policy (https://policies.google.com/privacy)."]], ["YouTube", ["YouTube search (YouTube Data API v3) and the embedded player are used under the YouTube API Services Terms of Service (https://developers.google.com/youtube/terms/api-services-terms-of-service), the YouTube Terms of Service (https://www.youtube.com/t/terms) and the Google Privacy Policy (https://policies.google.com/privacy)."]], ["Spotify", ["Embedded Spotify players are provided by Spotify under its own terms (https://www.spotify.com/legal/end-user-agreement/)."]], ["Cloudflare and call relay", ["The Worker runs on Cloudflare Workers under Cloudflare’s terms (https://www.cloudflare.com/terms/). The Worker code is the Owner’s. Voice-call relay credentials come from a TURN provider (Metered) under its own terms."]], ["Trademarks", ["Google, Firebase, YouTube, Spotify, Cloudflare and other names are trademarks of their owners. This project is not affiliated with or endorsed by them."]], ["Emoji", ["Emoji are drawn by the fonts built into each user’s device and are not distributed with this project."]]]}};
 function showLegal(tab){
@@ -2471,7 +2738,7 @@ $('ytAll').onchange = async e => {
 
 /* modal */
 function openModal(title, kind){ $('mTitle').textContent = title; modalKind = kind || ''; $('mBody').innerHTML = ''; $('modal').style.display = 'flex'; return $('mBody'); }
-function closeModal(){ $('modal').style.display = 'none'; modalKind = ''; }
+function closeModal(){ try { closeGames(); } catch {} $('modal').style.display = 'none'; modalKind = ''; }
 $('mX').onclick = closeModal; $('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
 function showWarn(text){ const b = openModal('⚠ Warning from admin', 'warn'); b.append(h('p', {text}), h('button', {text:'OK', onclick:closeModal})); }
 function showHistory(m){
