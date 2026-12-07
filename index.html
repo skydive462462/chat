@@ -109,6 +109,7 @@ select:focus{border-color:var(--neon-green)}option{background:var(--solid);color
 #ytPanel iframe{aspect-ratio:16/9;height:auto}
 #ytRes{max-height:38vh;overflow:auto;margin-top:8px}
 .ytr{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;cursor:pointer}.ytr:hover{background:rgba(var(--ov),.08)}.ytr img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 auto}.ytr b{font-size:13px;display:block}.ytr span{font-size:11px;color:var(--muted)}
+.svrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--neon-border)}.svrow .sn{flex:1;min-width:0}.svrow .sn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.svrow .sn span{font-size:11px;color:var(--muted)}.svrow button{padding:7px 11px;font-size:12px;flex:0 0 auto}
 #musicPanel iframe,#ytPanel iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:rgba(0,0,0,.25)}
 #musicBtn.live,#ytBtn.live{box-shadow:0 0 14px var(--neon-green);border-color:var(--neon-green)}
 @media(max-width:640px){#musicPanel,#ytPanel{align-items:flex-end;padding:0}#musicPanel .card,#ytPanel .card{border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
@@ -480,6 +481,14 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
     <div class="row" style="margin-top:8px"><input id="musicIn" placeholder="Paste a Spotify song / playlist / album link"><button id="musicGo">▶ Load</button></div>
     <div class="row" style="margin-top:8px"><button class="chip" data-u="playlist/37i9dQZF1DXcBWIGoYBM5M">🔥 Today's Top Hits</button><button class="chip" data-u="playlist/37i9dQZEVXbMDoHDwVN2tF">🌍 Top 50 Global</button></div>
     <p class="hint">In Spotify: ••• or Share → Copy link, paste it here. Log in to Spotify inside the player (first time) for full songs, otherwise you get 30-second previews.</p>
+    <div class="sec">
+      <h4 style="margin:0 0 6px">💾 Saved songs &amp; playlists</h4>
+      <div class="row"><input id="musicName" maxlength="40" placeholder="Name it (e.g. Gym mix), then press Save"><button id="musicSave">💾 Save</button></div>
+      <label id="musicShareRow" class="pw" style="display:none;margin-top:6px"><input type="checkbox" id="musicShare"><span>🌐 <b>Save for everybody</b>: it also appears under “Everyone’s” with your name</span></label>
+      <p class="hint" style="margin:6px 0">Saves the link in the box above (or the song that is loaded now if the box is empty).</p>
+      <div class="chips" style="margin:6px 0"><button class="chip on" id="svTabMine">⭐ Mine</button><button class="chip" id="svTabAll">🌐 Everyone’s</button></div>
+      <div id="svList"></div>
+    </div>
   </div>
   <div id="musicVip" class="sec" style="display:none"><label class="pw"><input type="checkbox" id="musicAll"><span>📡 <b>Play for everybody</b>: everyone's player switches to what you pick (they press play themselves).</span></label></div>
   <div id="musicFrame"></div>
@@ -2688,6 +2697,7 @@ $('viewBtn').onclick = showViewPicker;
 
 /* ---------- Music (Spotify embed, plays inside the page; VIP/admin can broadcast) ---------- */
 let musicCtl = {on:false, uri:'', by:''}, musicLocal = '', musicShown = '', musicSeen = '';
+let svMine = [], svAll = [], svTab = 'mine';
 const spotUri = t => { t = String(t || '').trim();
   const m = t.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{22})/) || t.match(/^spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]{22})$/);
   return m ? m[1] + '/' + m[2] : ''; };
@@ -2706,6 +2716,7 @@ function drawMusic(){
       allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture', loading:'lazy'}));
   }
   $('musicBtn').classList.toggle('live', !!musicCtl.on);
+  drawSaved();
 }
 function musicLoad(raw){
   const u = spotUri(raw); if (!u) return toast('That is not a Spotify link');
@@ -2714,18 +2725,49 @@ function musicLoad(raw){
   if (musicCtl.on && musicBoss()) setDoc(doc(db,'control','music'), {on:true, uri:u, by:me, at:Date.now()}).catch(e => toast('Failed: ' + e.code));
   drawMusic();
 }
+const svTime = x => x && x.toMillis ? x.toMillis() : Date.now();
+const svRead = s => s.docs.map(d => ({id:d.id, ...d.data()})).sort((a, z) => svTime(z.ts) - svTime(a.ts));
 function startMusicWatch(){
-  return onSnapshot(doc(db,'control','music'), s => {
+  const u2 = onSnapshot(query(collection(db,'savedmusic'), where('owner','==',me)), s => { svMine = svRead(s); drawSaved(); }, () => {});
+  const u3 = onSnapshot(query(collection(db,'savedmusic'), where('shared','==',true)), s => { svAll = svRead(s); drawSaved(); }, () => {});
+  const u1 = onSnapshot(doc(db,'control','music'), s => {
     const d = s.data() || {}; musicCtl = {on:!!d.on, uri:d.uri || '', by:d.by || ''};
     if (musicCtl.on && musicCtl.by !== me) { const k = musicCtl.uri + '|' + d.at; if (k !== musicSeen) { musicSeen = k; toast('🎧 ' + nm(musicCtl.by) + ' is playing music for everybody. Open 🎵 Music'); } }
     drawMusic();
   }, () => {});
+  return () => { u1(); u2(); u3(); };
 }
-function resetMusic(){ musicCtl = {on:false, uri:'', by:''}; musicLocal = ''; musicShown = ''; musicSeen = ''; const f = $('musicFrame'); if (f) f.innerHTML = ''; const p = $('musicPanel'); if (p) p.style.display = 'none'; }
+function resetMusic(){ musicCtl = {on:false, uri:'', by:''}; musicLocal = ''; musicShown = ''; musicSeen = ''; svMine = []; svAll = []; const f = $('musicFrame'); if (f) f.innerHTML = ''; const p = $('musicPanel'); if (p) p.style.display = 'none'; }
 $('musicBtn').onclick = () => { $('musicPanel').style.display = 'flex'; drawMusic(); };
 $('musicX').onclick = () => { $('musicPanel').style.display = 'none'; };   // hidden, not destroyed: the song keeps playing
 $('musicPanel').onclick = e => { if (e.target === $('musicPanel')) $('musicPanel').style.display = 'none'; };
 $('musicGo').onclick = () => musicLoad($('musicIn').value);
+function drawSaved(){
+  const box = $('svList'); if (!box) return; box.innerHTML = '';
+  $('svTabMine').classList.toggle('on', svTab === 'mine'); $('svTabAll').classList.toggle('on', svTab === 'all');
+  $('musicShareRow').style.display = musicBoss() ? 'flex' : 'none';
+  const list = svTab === 'mine' ? svMine : svAll;
+  if (!list.length) box.append(h('p', {class:'hint', text: svTab === 'mine' ? 'Nothing saved yet. Paste a link, give it a name and press 💾 Save.' : 'Nothing shared yet. Admins and VIPs can share playlists with everybody.'}));
+  list.forEach(x => {
+    const kind = String(x.uri || '').split('/')[0], who = x.owner === me ? 'you' : nm(x.owner);
+    box.append(h('div', {class:'svrow'}, h('div', {class:'sn'}, h('b', {text:x.name}), h('span', {text: kind + ' · ' + (svTab === 'all' ? '🌐 by ' + who : x.shared ? '🌐 shared with everybody' : 'only you')})),
+      h('button', {text:'▶ Load', onclick: () => musicLoad('https://open.spotify.com/' + x.uri)}),
+      x.owner === me || isAdmin ? h('button', {class:'btn-clear', title:'Delete', text:'🗑', onclick: () => delSaved(x)}) : ''));
+  });
+}
+async function saveSong(){
+  const raw = $('musicIn').value.trim(), uri = raw ? spotUri(raw) : musicNow();
+  if (!uri) return toast(raw ? 'That is not a Spotify link' : 'Paste a Spotify link first (or load a song)');
+  const name = $('musicName').value.trim().slice(0, 40); if (!name) return toast('Give it a name first');
+  if (svMine.length >= 60) return toast('You saved 60 already: delete one first');
+  const shared = musicBoss() && $('musicShare').checked;
+  try { await addDoc(collection(db,'savedmusic'), {owner:me, name, uri, shared, ts:serverTimestamp()});
+    $('musicName').value = ''; $('musicIn').value = ''; svTab = shared ? 'all' : 'mine'; drawSaved(); toast(shared ? '🌐 Saved for everybody' : '💾 Saved'); }
+  catch (e) { toast(e.code === 'permission-denied' ? 'Could not save (publish the new firestore.rules)' : 'Could not save: ' + e.code); }
+}
+function delSaved(x){ if (!confirm('Delete “' + x.name + '”?')) return; deleteDoc(doc(db,'savedmusic', x.id)).catch(e => toast('Failed: ' + e.code)); }
+$('musicSave').onclick = saveSong; $('musicName').onkeydown = e => { if (e.key === 'Enter') saveSong(); };
+$('svTabMine').onclick = () => { svTab = 'mine'; drawSaved(); }; $('svTabAll').onclick = () => { svTab = 'all'; drawSaved(); };
 $('musicIn').onkeydown = e => { if (e.key === 'Enter') musicLoad($('musicIn').value); };
 document.querySelectorAll('#musicPick .chip[data-u]').forEach(b => b.onclick = () => musicLoad('https://open.spotify.com/' + b.dataset.u));
 $('musicAll').onchange = async e => {
