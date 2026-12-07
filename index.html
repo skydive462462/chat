@@ -331,6 +331,40 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
   #menuSheet{left:0;right:0;top:auto;bottom:0;border-radius:22px 22px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #toolsBtn,#ttlBtn,#callBtn{padding:0 10px!important}
 }
+
+/* ===== v4 layout: PC keeps the classic toolbar; mobile gets an Instagram-style left drawer ===== */
+.msg{border-radius:calc(var(--rad,16px)*1.25)}
+.msg:not(.mine):not(.cont){border-top-left-radius:6px}.msg.mine:not(.cont){border-top-right-radius:6px}
+.msg.cont{margin-top:-6px}.msg.cont>b,.msg.cont>time{display:none}
+#msgIn{border-radius:26px;padding-left:18px}#sendBtn{border-radius:26px}
+#typingBar::after{content:'';display:inline-block;width:1.6em;text-align:left;animation:tdots 1.2s steps(4,end) infinite}
+@keyframes tdots{0%{content:''}25%{content:'.'}50%{content:'..'}75%,100%{content:'...'}}
+#adminBar{border:1px solid rgba(255,75,43,.45);background:linear-gradient(165deg,rgba(255,75,43,.10),rgba(var(--g3-rgb),.07)),var(--solid);box-shadow:0 0 40px rgba(255,75,43,.18),inset 0 0 40px rgba(255,75,43,.05)}
+#adminBar::before{content:'⚡ ADMIN COMMAND CENTRE';display:block;font-size:11px;font-weight:900;letter-spacing:3px;color:#ff6b4b;text-shadow:0 0 12px rgba(255,75,43,.8);padding-bottom:8px;border-bottom:1px solid rgba(255,75,43,.3)}
+#adminBar .mgrp{display:grid;grid-template-columns:1fr 1fr;gap:6px}#adminBar .mgrp h5{grid-column:1/-1}
+#adminBar button{font-size:12px;padding:9px 10px;border-radius:12px;background:rgba(var(--ov),.05)}
+#adminBar .mgrp button:hover{box-shadow:0 0 18px rgba(var(--g3-rgb),.5)}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);z-index:160;display:flex;flex-direction:column;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));background:var(--solid);border-right:1px solid var(--neon-border);box-shadow:0 0 60px rgba(var(--g1-rgb),.25);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+#drawer.open{transform:none}
+#drScrim{display:none;position:fixed;inset:0;z-index:159;background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}#drScrim.open{display:block}
+#drProf{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--g1-rgb),.18),rgba(var(--g3-rgb),.12));border:1px solid var(--neon-border)}
+#drProf .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;background:linear-gradient(135deg,var(--grad-1),var(--grad-3));color:var(--on-acc)}
+#drProf b{display:block;font-size:15px}#drProf small{color:var(--grad-3);letter-spacing:1.5px;font-size:10px;font-weight:800}
+.drsec h5{margin:0 0 6px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+#drawer .hbtn{width:100%;justify-content:flex-start;border:none!important;background:rgba(var(--ov),.04)!important;padding:12px 14px!important;border-radius:14px;font-size:14px;text-transform:none;margin-bottom:6px}
+#drawer .hbtn .lbl{display:inline!important}#drawer #outBtn{color:#ff6b6b}
+#drawer #members{padding:0;gap:6px;max-height:36vh;overflow-y:auto;flex-direction:column}#drawer #friendBar{padding:0 0 8px}
+#drawer #adminBar{display:flex!important;position:static!important;width:auto!important;max-height:none!important;border-radius:16px!important;padding:12px!important}
+@media(min-width:761px){#menuBtn,#menuSheet,#menuScrim,#drawer,#drScrim{display:none!important}}
+@media(max-width:760px){
+  header{flex-wrap:nowrap;justify-content:flex-start;gap:10px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+  header .logo{font-size:1.05rem;flex:1;min-width:0}.tool-bar{display:none}
+  #app .container>.panel:last-child{display:flex!important}#app .container>.panel:first-child{display:none!important}
+  #backBtn{display:none!important}
+  .container{padding:0;gap:0}.container>.panel{border-radius:0;border-left:0;border-right:0}
+  .msg{max-width:88%}#msgs{padding:10px 10px 6px}
+  #sendbar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px}
+}
 </style>
 </head>
 <body>
@@ -2345,6 +2379,38 @@ $('loadBtn').onclick = async () => {
   const ch = $('chatTitle').closest('.panel-header'), bb = h('button', {id:'backBtn', class:'btn-back', title:'Back to chats', text:'←'});
   ch.prepend(bb); $('callBtn').parentElement.classList.add('chatacts');
   bb.onclick = () => $('app').classList.remove('inchat');
+})();
+
+/* ---------- responsive layout: desktop = classic toolbar, mobile = Instagram-style left drawer ---------- */
+(() => {
+  const mq = matchMedia('(max-width: 760px)'), hdr = document.querySelector('header'), bar = document.querySelector('.tool-bar'), mb = $('menuBtn');
+  const dr = h('div', {id:'drawer'}), sc = h('div', {id:'drScrim'}), prof = h('div', {id:'drProf'});
+  const sec = t => { const d = h('div', {class:'drsec'}, h('h5', {text:t})); dr.append(d); return d; };
+  dr.append(prof);
+  const sChat = sec('Chats & people'), sFeat = sec('Features'), sSet = sec('Settings'), sAcc = sec('Account'), sAdm = sec('Admin'), put = (to, ids) => ids.forEach(i => $(i) && to.append($(i)));
+  document.body.append(sc, dr);
+  const open = on => { dr.classList.toggle('open', on); sc.classList.toggle('open', on); if (on) fill(); };
+  function fill(){
+    const role = isSuper ? 'SUPER ADMIN' : isAdmin ? 'ADMIN' : isVip(me) ? 'VIP' : 'MEMBER', n = nm(me) || me;
+    prof.innerHTML = ''; prof.append(h('div', {class:'av', text:(n[0] || '?').toUpperCase()}), h('div', {}, h('b', {text:n}), h('small', {text:role})));
+    sAdm.style.display = $('adminMenuBtn').style.display === 'none' ? 'none' : '';
+  }
+  function apply(){
+    if (mq.matches) {
+      hdr.prepend(mb); put(sChat, ['friendBar','members']); put(sFeat, ['musicBtn','ytBtn','frBtn','starsBtn']); put(sSet, ['setBtn','notifBtn']); put(sAcc, ['acctBtn','legalBtn','outBtn']); sAdm.append($('adminBar'));
+      mb.onclick = () => open(!dr.classList.contains('open'));
+    } else {
+      open(false); const pn = document.querySelector('.container>.panel'); pn.append($('friendBar')); pn.append($('members'));
+      ['whoami','musicBtn','ytBtn','frBtn','starsBtn','setBtn','adminMenuBtn','notifBtn','legalBtn','acctBtn','outBtn'].forEach(i => $(i) && bar.append($(i)));
+      $('app').insertBefore($('adminBar'), document.querySelector('.container')); bar.append(mb);
+    }
+  }
+  sc.onclick = () => open(false); addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+  dr.addEventListener('click', e => { if (e.target.closest('.mem, button')) setTimeout(() => open(false), 60); });
+  let sx = null; addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+  addEventListener('touchend', e => { if (sx === null || !mq.matches) return; const dx = e.changedTouches[0].clientX - sx;
+    if (sx < 24 && dx > 70) open(true); else if (dr.classList.contains('open') && dx < -70) open(false); sx = null; }, {passive:true});
+  mq.addEventListener('change', apply); apply();
 })();
 
 /* ---------- legal: terms, privacy, licence, credits ---------- */
