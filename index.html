@@ -109,6 +109,24 @@ select:focus{border-color:var(--neon-green)}option{background:var(--solid);color
 #ytPanel iframe{aspect-ratio:16/9;height:auto}
 #ytRes{max-height:38vh;overflow:auto;margin-top:8px}
 .ytr{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;cursor:pointer}.ytr:hover{background:rgba(var(--ov),.08)}.ytr img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:0 0 auto}.ytr b{font-size:13px;display:block}.ytr span{font-size:11px;color:var(--muted)}
+#gmBtn{position:relative}#gmBtn.alert{animation:frPulse 1.3s infinite;border-color:var(--neon-green)}
+.gcard{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--neon-border);border-radius:14px;margin:8px 0;background:rgba(var(--ov),.04)}
+.gcard .gi{font-size:30px;flex:0 0 auto}.gcard .gt{flex:1;min-width:0}.gcard .gt b{display:block;font-size:14px}.gcard .gt span{font-size:11px;color:var(--muted)}.gcard button{flex:0 0 auto}
+.gcard.hot{border-color:var(--neon-green);animation:frPulse 1.6s infinite}
+.gov{position:fixed;inset:0;z-index:195;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);padding:16px}
+.dacard{width:min(460px,100%);max-height:92vh;max-height:92dvh;overflow:auto;text-align:center;background:var(--solid);border:2px solid var(--neon-green);border-radius:22px;padding:22px;animation:frPulse 1.5s infinite}
+.dacard h2{margin:6px 0;font-size:22px}.dacard p{color:var(--sub);font-size:13px;margin:6px 0 14px}.dacard .row{justify-content:center}
+.dax{font-size:58px;display:inline-block;animation:daShake .9s infinite}@keyframes daShake{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.15)}}
+#tyOv{position:fixed;inset:0;z-index:196;background:var(--solid);display:flex;flex-direction:column;padding:14px 16px;gap:10px;overflow:auto}
+.tyh{display:flex;justify-content:space-between;align-items:center;gap:10px}.tyh b{font-size:15px}.tyt{font-size:30px;font-weight:900;color:var(--neon-green);min-width:64px;text-align:right}
+.tymsg{text-align:center;font-size:40px;font-weight:900;min-height:56px;line-height:56px}
+.tytx{position:relative;height:170px;overflow:hidden;font:20px/1.7 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border:1px solid var(--neon-border);border-radius:14px;background:rgba(var(--ov),.05);user-select:none;-webkit-user-select:none;word-break:break-word}
+.tytx span.ok{color:var(--neon-green)}.tytx span.bad{color:#ff4b2b;background:rgba(255,75,43,.22)}.tytx span.cur{background:rgba(var(--g1-rgb),.4);border-radius:3px}
+.tyin{width:100%;font:18px ui-monospace,Menlo,Consolas,monospace;resize:none}
+.tystat{display:flex;gap:18px;justify-content:center;font-weight:800;font-size:15px}
+.tycols{display:flex;gap:10px;justify-content:center;margin:14px 0 8px}.tycol{flex:1;padding:14px 6px 10px;border:1px solid var(--neon-border);border-radius:14px;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tycol.win{border-color:#ffd700;box-shadow:0 0 26px rgba(255,215,0,.5)}.tybig{font-size:40px;font-weight:900;line-height:1.1}.tycrown{position:absolute;top:-16px;right:8px;font-size:24px}.tycol small{font-size:10px;color:var(--muted)}
+.tyxp{font-size:21px;font-weight:900;color:#ffd700;margin:6px 0 12px;animation:xpPop .9s}@keyframes xpPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
 .svrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--neon-border)}.svrow .sn{flex:1;min-width:0}.svrow .sn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.svrow .sn span{font-size:11px;color:var(--muted)}.svrow button{padding:7px 11px;font-size:12px;flex:0 0 auto}
 #musicPanel iframe,#ytPanel iframe{width:100%;border:0;border-radius:12px;margin-top:10px;background:rgba(0,0,0,.25)}
 #musicBtn.live,#ytBtn.live{box-shadow:0 0 14px var(--neon-green);border-color:var(--neon-green)}
@@ -401,6 +419,7 @@ input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;flex:0 0 
       <span id="whoami"></span>
       <button id="musicBtn" class="btn-back hbtn" title="Music">🎵<span class="lbl"> Music</span></button>
       <button id="ytBtn" class="btn-back hbtn" title="YouTube">▶<span class="lbl"> YouTube</span></button>
+      <button id="gmBtn" class="btn-back hbtn" title="Mini games: solo, 1v1, group">🎮<span class="lbl"> Games</span><span id="gmBadge" class="nbadge"></span></button>
       <button id="frBtn" class="btn-back hbtn" title="Friends: requests, unfriend">👥<span class="lbl"> Friends</span><span id="frBadge" class="nbadge"></span></button>
       <button id="starsBtn" class="btn-back hbtn" title="Saved messages">⭐<span class="lbl"> Saved</span></button>
       <button id="setBtn" class="btn-back hbtn" title="Settings">⚙<span class="lbl"> Settings</span></button>
@@ -726,7 +745,7 @@ onAuthStateChanged(auth, async user => {
   unsubs.forEach(f => f()); unsubs = []; if (unsubChat) unsubChat();
   dmWatch.forEach(f => f()); dmWatch.clear(); resetMusic(); resetYt();
   if (unsubReads) { unsubReads(); unsubReads = null; } if (unsubSet) { unsubSet(); unsubSet = null; } if (unsubTyping) { unsubTyping(); unsubTyping = null; }
-  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); authAccts = null; friendReset(); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; pendingMap = {}; pendFirst = true; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
+  unreadWatch.forEach(f => f()); unreadWatch.clear(); unread = {}; lastReadOf = {}; typingData = {}; starred = new Map(); clearInterval(hbT); authAccts = null; friendReset(); gameReset(); presence = {}; userDocs = {}; rolesMap = {}; bansMap = {}; pendingMap = {}; pendFirst = true; xpInit = false; xpPending = 0; xpFail = 0; expSeen = 0; viewAs = null; viewSaved = null; try { drawViewBar(); } catch {}
   if (!user) { $('app').style.display = 'none'; $('login').style.display = 'flex'; return; }
   me = user.email.split('@')[0].toLowerCase();
   isSuper = user.email.toLowerCase() === ADMIN_EMAIL; isAdmin = isSuper;
@@ -786,6 +805,7 @@ onAuthStateChanged(auth, async user => {
     toast('🔄 New version: reloading…'); setTimeout(() => location.replace(location.pathname + '?u=' + d.v), 1200);
   }, () => {}));
   unsubs.push(startFriendWatch());
+  unsubs.push(startGameWatch());
   if (isAdmin) {
     unsubs.push(onSnapshot(collection(db,'pending'), s => {
       if (!pendFirst) s.docChanges().forEach(c => { if (c.type === 'added' && c.doc.data().status === 'pending') { toast('🔔 New join request: ' + (c.doc.data().name || c.doc.id)); ding(true); } });
@@ -2293,38 +2313,190 @@ $('acctBtn').onclick = () => {
   b.append(pw, h('button', {class:'btn-clear', style:'margin-top:8px', text:'Delete my account forever', onclick: () => deleteMyAccount(pw.value)}));
 };
 
-/* ---------- mini games (private chats): tic-tac-toe + rock-paper-scissors ---------- */
-let unsubGames = null;
+/* ---------- MINI GAMES: one section with Solo | 1v1 | Group ---------- */
 const TTT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]], RPS = {r:'✊ Rock', p:'✋ Paper', s:'✌ Scissors'};
-function closeGames(){ if (unsubGames) { unsubGames(); unsubGames = null; } }
-$('gameBtn').onclick = () => {
-  if (chat.kind !== 'dm' || !chat.id.split('__').includes(me)) return;
-  openModal('Mini games · ' + chat.label, 'games'); closeGames();
-  unsubGames = onSnapshot(query(collection(db,'games'), where('chat','==',chat.id)), sn => { if (modalKind !== 'games') return closeGames(); renderGames(sn.docs); }, e => toast('Games: ' + e.code));
-};
-async function newGame(type){
-  try { await addDoc(collection(db,'games'), {chat:chat.id, type, players:chat.id.split('__'), turn:me, board:'.........', picks:{}, status:'play', winner:'', at:Date.now()}); } catch (e) { toast('Could not start: ' + e.code); }
+const DUEL_SECS = 30, DUEL_COUNT = 5, DUEL_XP = 255, DUEL_EXPIRE = 120000;
+const TY_WORDS = 'the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us find here thing many tell very through right still every great old keep never last long place small hand high large turn move play live help show next world house point group start song night light quick brown jumps river stone cloud green sharp dream fast music'.split(' ');
+let gmTab = '1v1', gmPick = null, gmQ = '', duelFin = new Set();
+let duelA = {}, duelB = {}, gameDocs = {}, duelRan = new Set(), duelShown = new Set(), duelRun = null, duelAlertId = '', duelAlertT = 0;
+const duelAll = () => ({...duelA, ...duelB});
+const tsMs = x => x && x.toMillis ? x.toMillis() : Date.now();
+const tyRnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const genTypingText = () => { let t = ''; while (t.length < 900) t += (t ? ' ' : '') + TY_WORDS[tyRnd(TY_WORDS.length)]; return t; };
+const duelFresh = d => d.status === 'pending' && Date.now() - tsMs(d.ts) < DUEL_EXPIRE;
+const incomingDuels = () => Object.entries(duelAll()).filter(([, d]) => d.b === me && duelFresh(d)).map(([id, d]) => ({id, ...d})).sort((x, y) => tsMs(y.ts) - tsMs(x.ts));
+const inGame = () => !!(duelRun || document.getElementById('tyOv'));
+function closeGames(){ gmPick = null; gmQ = ''; }                                  // closeModal() calls this
+
+/* ---- the typing engine (used by the solo practice and by the duel). Paste is blocked in every way the browser lets us. ---- */
+function typingGame(o){
+  const text = o.text, secs = o.secs, g = {typed:'', done:false, closed:false};
+  const ov = h('div', {id:'tyOv'}), clock = h('span', {class:'tyt', text:secs + 's'}), msg = h('div', {class:'tymsg', text:'Get ready…'});
+  const tx = h('div', {class:'tytx'}), chars = [...text].map(c => { const sp = h('span', {text:c}); tx.append(sp); return sp; });
+  const ta = h('textarea', {class:'tyin', rows:'2', placeholder:'Type here once the clock starts…', autocomplete:'off', autocapitalize:'none', autocorrect:'off', spellcheck:'false', maxlength:String(text.length)});
+  ta.disabled = true;
+  const stat = h('div', {class:'tystat', text:'WPM 0 · Accuracy 100%'}), note = h('p', {class:'hint', style:'text-align:center', text:'✋ Pasting is blocked. Type the text exactly: only correct characters count.'});
+  const body = h('div', {style:'display:flex;flex-direction:column;gap:10px'}, msg, tx, ta, stat, note);
+  const xb = h('button', {class:'btn-clear', text:'✖', style:'padding:6px 12px'});
+  ov.append(h('div', {class:'tyh'}, h('b', {text:o.title}), h('span', {style:'display:flex;gap:10px;align-items:center'}, clock, xb)), body); document.body.append(ov);
+  let live = false, startAt = 0, endAt = 0, last = '', warnT = 0, tmr = 0;
+  const calc = v => { let ok = 0; for (let i = 0; i < v.length; i++) if (v[i] === text[i]) ok++; return {ok, len:v.length}; };
+  const paintText = () => { const v = ta.value;
+    for (let i = 0; i < chars.length; i++) chars[i].className = i < v.length ? (v[i] === text[i] ? 'ok' : 'bad') : (i === v.length ? 'cur' : '');
+    const cur = chars[Math.min(v.length, chars.length - 1)]; if (cur) tx.scrollTop = Math.max(0, cur.offsetTop - 70); };
+  const paintStats = () => { const c = calc(ta.value), el = live ? Math.min(secs, Math.max(1, (performance.now() - startAt) / 1000)) : secs;
+    stat.textContent = 'WPM ' + Math.round(c.ok / 5 / (el / 60)) + ' · Accuracy ' + (c.len ? Math.round(c.ok * 100 / c.len) : 100) + '%'; };
+  const warn = () => { msg.textContent = '🚫 No pasting!'; msg.style.color = '#ff4b2b'; clearTimeout(warnT); warnT = setTimeout(() => { warnT = 0; msg.style.color = ''; if (live) msg.textContent = ''; }, 1300); };
+  const stop = e => { e.preventDefault(); warn(); };
+  ['paste', 'drop', 'dragover', 'contextmenu', 'cut'].forEach(ev => ta.addEventListener(ev, stop));
+  ta.addEventListener('keydown', e => { const k = String(e.key).toLowerCase(); if (((e.ctrlKey || e.metaKey) && (k === 'v' || k === 'x')) || (e.shiftKey && e.key === 'Insert')) stop(e); });
+  ta.addEventListener('beforeinput', e => { if (['insertFromPaste', 'insertFromDrop', 'insertFromYank', 'insertFromPasteAsQuotation', 'insertReplacementText'].includes(e.inputType) && !e.isComposing) stop(e); });
+  ta.addEventListener('input', e => { const v = ta.value;
+    if (!e.isComposing && v.length - last.length > 3) { ta.value = last; warn(); return; }          // a big jump in one step = pasted / auto-filled
+    last = v; paintText(); paintStats(); });
+  ov.addEventListener('click', () => { if (live) ta.focus(); });
+  const finish = () => { if (!live || g.done) return; g.done = true; live = false; clearInterval(tmr);
+    g.typed = ta.value.slice(0, text.length); ta.disabled = true; paintText(); paintStats(); clock.textContent = '0s'; msg.style.color = ''; msg.textContent = '⏱ Time!';
+    o.onDone(g.typed, calc(g.typed)); };
+  g.close = () => { if (g.closed) return; g.closed = true; clearInterval(tmr); clearTimeout(warnT); ov.remove(); };
+  g.wait = t => { msg.style.color = ''; msg.textContent = t; };
+  g.show = node => { body.innerHTML = ''; body.append(node); };
+  xb.onclick = () => { if (live) { if (!confirm('Quit now? What you typed so far counts.')) return; finish(); } g.close(); if (o.onClose) o.onClose(); };
+  const goAt = performance.now() + o.count * 1000;
+  tmr = setInterval(() => {
+    const now = performance.now();
+    if (!live && !g.done && now < goAt) { msg.textContent = 'Get ready… ' + Math.ceil((goAt - now) / 1000); return; }
+    if (!live && !g.done) { live = true; startAt = goAt; endAt = goAt + secs * 1000; ta.disabled = false; ta.focus(); msg.textContent = 'GO! ⌨'; setTimeout(() => { if (live && !warnT) msg.textContent = ''; }, 900); }
+    if (!live) return;
+    const left = Math.max(0, endAt - now); clock.textContent = Math.ceil(left / 1000) + 's'; paintStats(); if (left <= 0) finish();
+  }, 100);
+  paintText();
+  return g;
 }
-function renderGames(docs){
-  const b = $('mBody'); b.innerHTML = '';
-  b.append(h('div', {class:'row'}, h('button', {text:'➕ Tic-Tac-Toe', onclick:() => newGame('ttt')}), h('button', {text:'➕ Rock-Paper-Scissors', onclick:() => newGame('rps')})));
-  docs.map(d => ({d, g:d.data()})).sort((a, c) => c.g.at - a.g.at).slice(0, 6).forEach(({d, g}) => {
-    const other = g.players.find(u => u !== me), box = h('div', {class:'sec'});
-    const st = g.status === 'done' ? (g.winner === 'draw' ? '🤝 Draw' : g.winner === me ? '🏆 You won!' : '😢 ' + nm(g.winner) + ' won') : (g.type === 'ttt' ? (g.turn === me ? '👉 Your turn' : '⏳ ' + nm(g.turn) + '’s turn') : 'Pick one…');
-    box.append(h('h4', {text:(g.type === 'ttt' ? 'Tic-Tac-Toe' : 'Rock-Paper-Scissors') + ' · vs ' + nm(other) + ' · ' + st}));
-    if (g.type === 'ttt') {
-      const grid = h('div', {style:'display:grid;grid-template-columns:repeat(3,64px);gap:6px'});
-      [...g.board].forEach((c, i) => grid.append(h('button', {style:'height:64px;font-size:28px;padding:0', text:c === '.' ? '' : c, onclick:() => tttMove(d, g, i)})));
-      box.append(grid);
-    } else {
-      const mine = (g.picks || {})[me];
-      box.append(h('div', {class:'row'}, ...Object.entries(RPS).map(([k, l]) => h('button', {class:'opt' + (mine === k ? ' on' : ''), style:'width:auto;margin:0', text:l, onclick:() => rpsPick(d, g, k)}))));
-      if (g.status === 'done') box.append(h('p', {class:'hint', text:g.players.map(u => nm(u) + ': ' + RPS[g.picks[u]]).join('   ')}));
-      else if (mine) box.append(h('p', {class:'hint', text:'Waiting for ' + nm(other) + '…'}));
+
+/* ---- solo: typing practice ---- */
+const tyBest = () => +localStorage.getItem('tyBest') || 0;
+function soloTyping(){
+  if (inGame()) return;
+  const text = genTypingText();
+  const g = typingGame({title:'⌨ Typing practice', text, secs:DUEL_SECS, count:3, onDone: (typed, c) => {
+    const wpm = Math.round(c.ok / 5 / (DUEL_SECS / 60)), acc = c.len ? Math.round(c.ok * 100 / c.len) : 0, rec = wpm > tyBest(); if (rec) localStorage.setItem('tyBest', String(wpm));
+    if (rec && wpm > 0) { try { playFx('confetti'); } catch {} }
+    g.show(h('div', {style:'text-align:center'}, h('div', {class:'dax', text: rec && wpm > 0 ? '🏆' : '⌨'}), h('div', {class:'tybig', text:wpm}), h('div', {text:'words per minute'}),
+      h('p', {class:'hint', text:acc + '% accuracy · ' + c.ok + ' correct characters' + (rec && wpm > 0 ? ' · NEW PERSONAL BEST!' : ' · best: ' + tyBest() + ' WPM')}),
+      h('div', {class:'row', style:'justify-content:center'}, h('button', {text:'🔁 Again', onclick: () => { g.close(); soloTyping(); }}), h('button', {class:'btn-back', text:'Close', onclick: () => g.close()}))));
+  }});
+}
+
+/* ---- typing duel (1v1): the challenge, the accept, the race, the result ---- */
+function pingDuel(to, id){
+  if (!WORKER_URL) return;
+  (async () => { try { const idToken = await auth.currentUser.getIdToken();
+    fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, kind:'duel', chat:to, mid:id})}).catch(() => {}); } catch {} })();
+}
+async function challengeTyping(opp){
+  if (frBlock()) return;
+  if (Object.values(duelAll()).some(d => d.a === me && d.b === opp && duelFresh(d))) return toast('You already challenged ' + nm(opp) + '. Wait for the answer.');
+  try { const ref = await addDoc(collection(db,'duels'), {game:'typing', a:me, b:opp, status:'pending', ts:serverTimestamp()});
+    toast('⚔ Challenge sent to ' + nm(opp)); pingDuel(opp, ref.id); gmPick = null; drawGames(); }
+  catch (e) { toast(e.code === 'permission-denied' ? 'Could not send (publish the new firestore.rules)' : 'Could not send: ' + e.code); }
+}
+async function acceptDuel(id){
+  const d = duelAll()[id]; if (!d || d.b !== me || !duelFresh(d)) return toast('That challenge is no longer open');
+  if (frBlock()) return; if (inGame()) return toast('Finish your current game first');
+  hideDuelAlert();
+  try { await updateDoc(doc(db,'duels',id), {status:'ready', text:genTypingText(), readyAt:serverTimestamp()}); }
+  catch (e) { toast('Could not accept: ' + e.code); }
+}
+function declineDuel(id){ hideDuelAlert(); updateDoc(doc(db,'duels',id), {status:'declined'}).catch(e => toast('Failed: ' + e.code)); }
+const cancelDuel = id => deleteDoc(doc(db,'duels',id)).catch(e => toast('Failed: ' + e.code));
+function hideDuelAlert(){ clearTimeout(duelAlertT); duelAlertId = ''; const e = document.getElementById('duelAlert'); if (e) e.remove(); }
+function showDuelAlert(id){
+  const d = duelAll()[id]; if (!d || !duelFresh(d) || inGame()) return;
+  hideDuelAlert(); duelAlertId = id;
+  const left = Math.max(1000, DUEL_EXPIRE - (Date.now() - tsMs(d.ts)));
+  document.body.append(h('div', {id:'duelAlert', class:'gov'}, h('div', {class:'dacard'}, h('div', {class:'dax', text:'⚔'}), h('h2', {text:nm(d.a) + ' challenges you!'}),
+    h('p', {text:'⌨ Typing Speed Duel · 30 seconds · the same random text · most correct characters wins · the winner gets +' + DUEL_XP + ' XP'}),
+    h('div', {class:'row'}, h('button', {text:'✅ Accept', onclick:() => acceptDuel(id)}), h('button', {class:'btn-clear', text:'✖ Decline', onclick:() => declineDuel(id)})))));
+  duelAlertT = setTimeout(hideDuelAlert, left);
+}
+function startDuel(id, d){
+  duelRan.add(id); hideDuelAlert(); const old = document.getElementById('tyRes'); if (old) old.remove();
+  const opp = d.a === me ? d.b : d.a, run = {id, fin:false, g:null, tm:0};
+  duelRun = run;
+  run.g = typingGame({title:'⌨ Typing duel · you vs ' + nm(opp), text:d.text, secs:DUEL_SECS, count:DUEL_COUNT,
+    onDone: async typed => {
+      run.g.wait('⏳ Time! Waiting for ' + nm(opp) + '…');
+      try { await updateDoc(doc(db,'duels',id), d.a === me ? {ta:typed} : {tb:typed}); }
+      catch (e) { toast('Could not send your result: ' + e.code); }
+      // if the other player never sends theirs, ask for the result once the forfeit time has passed
+      run.tm = setTimeout(() => finishDuel(id), Math.max(6000, tsMs(d.readyAt) + 77000 - Date.now()));
+    },
+    onClose: () => { if (duelRun === run) duelRun = null; }});
+}
+async function finishDuel(id){
+  try { const idToken = await auth.currentUser.getIdToken();
+    const r = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({idToken, action:'duelfinish', id})});
+    if (!r.ok) { const t = await r.text(); if (!/duel wait/.test(t)) toast('Result failed: ' + t.slice(0, 70) + ' (is worker.js updated?)'); }
+  } catch { toast('Could not reach the worker for the result'); }
+}
+function showDuelResult(id, d){
+  if (duelShown.has(id)) return; duelShown.add(id);
+  if (duelRun && duelRun.id === id) { clearTimeout(duelRun.tm); duelRun.g.close(); duelRun = null; }
+  const r = d.result || {}, w = r.winner || '', win = w === me, draw = !w, opp = d.a === me ? d.b : d.a;
+  const col = (u, wpm, acc, c) => h('div', {class:'tycol' + (u === w ? ' win' : '')}, u === w ? h('div', {class:'tycrown', text:'👑'}) : '', avEl(u, 52), h('b', {text:u === me ? 'You' : nm(u)}), h('div', {class:'tybig', text:wpm}), h('span', {text:'WPM'}), h('small', {text:acc + '% accuracy · ' + c + ' correct'}));
+  const res = h('div', {id:'tyRes', class:'gov', style:'z-index:196'}, h('div', {class:'dacard'},
+    h('div', {class:'dax', text: draw ? '🤝' : win ? '🏆' : '😢'}), h('h2', {text: draw ? 'It’s a draw!' : win ? 'YOU WIN!' : nm(w) + ' wins'}),
+    h('div', {class:'tycols'}, col(d.a, r.wpmA | 0, r.accA | 0, r.cA | 0), col(d.b, r.wpmB | 0, r.accB | 0, r.cB | 0)),
+    r.xp ? h('div', {class:'tyxp', text: win ? '⭐ +' + r.xp + ' XP!' : '⭐ ' + nm(w) + ' got +' + r.xp + ' XP'}) : '',
+    r.note ? h('p', {class:'hint', text:r.note}) : '',
+    h('div', {class:'row'}, h('button', {text:'⚔ Rematch', onclick: () => { res.remove(); challengeTyping(opp); }}), h('button', {class:'btn-back', text:'Close', onclick: () => res.remove()}))));
+  document.body.append(res); ding(true);
+  const fx = $('fx'); fx.style.zIndex = '199'; setTimeout(() => { fx.style.zIndex = ''; }, 9000);        // effects above the result card
+  try { if (win) { playFx('confetti'); setTimeout(() => playFx('fireworks'), 1000); setTimeout(() => playFx('stars'), 2200); } else if (!draw) playFx('rain'); } catch {}
+}
+function duelChanged(prev, next, first){
+  Object.entries(next).forEach(([id, d]) => {
+    const was = prev[id];
+    if (Date.now() - tsMs(d.ts) > 30 * 60000 && !(duelRun && duelRun.id === id)) { deleteDoc(doc(db,'duels',id)).catch(() => {}); return; }     // old leftovers
+    if (d.status === 'pending' && d.b === me && duelFresh(d) && !was) {
+      if (!first) { toast('⚔ ' + nm(d.a) + ' challenged you to a typing duel!'); ding(true); }
+      showDuelAlert(id);
     }
-    box.append(h('button', {class:'btn-clear', style:'margin-top:8px;padding:3px 10px;font-size:11px', text:'Delete game', onclick:() => deleteDoc(d.ref)}));
-    b.append(box);
+    if (was && was.status === 'pending' && d.status === 'declined' && d.a === me) { toast('😅 ' + nm(d.b) + ' declined your duel'); deleteDoc(doc(db,'duels',id)).catch(() => {}); }
+    if (d.status === 'ready' && !duelRan.has(id) && !inGame() && Date.now() - tsMs(d.readyAt) < 15000) startDuel(id, d);
+    if (d.status === 'ready' && d.ta !== undefined && d.tb !== undefined && !duelFin.has(id)) { duelFin.add(id); finishDuel(id); }          // both texts are in: the Worker picks the winner
+    if (d.status === 'done' && was && was.status !== 'done' && !duelShown.has(id) && Date.now() - tsMs(d.ts) < 10 * 60000) showDuelResult(id, d);
   });
+  if (duelAlertId && (!next[duelAlertId] || !duelFresh(next[duelAlertId]))) hideDuelAlert();
+  gmBadgeDraw(); if (modalKind === 'games') drawGames();
+}
+
+/* ---- tic-tac-toe + rock-paper-scissors (1v1, now started from the Games section) ---- */
+async function newGame(type, opp){
+  if (frBlock()) return;
+  const chatId = pairId(me, opp);
+  if (Object.values(gameDocs).some(d => { const g = d.data(); return g.chat === chatId && g.type === type && g.status === 'play'; })) return toast('You already have this game running with ' + nm(opp));
+  try { await addDoc(collection(db,'games'), {chat:chatId, type, players:chatId.split('__'), turn:me, board:'.........', picks:{}, status:'play', winner:'', at:Date.now()});
+    toast('🎮 Game started with ' + nm(opp)); gmPick = null; drawGames(); }
+  catch (e) { toast('Could not start: ' + e.code); }
+}
+function gameCard(d, g){
+  const other = g.players.find(u => u !== me), box = h('div', {class:'sec'});
+  const st = g.status === 'done' ? (g.winner === 'draw' ? '🤝 Draw' : g.winner === me ? '🏆 You won!' : '😢 ' + nm(g.winner) + ' won') : (g.type === 'ttt' ? (g.turn === me ? '👉 Your turn' : '⏳ ' + nm(g.turn) + '’s turn') : 'Pick one…');
+  box.append(h('h4', {text:(g.type === 'ttt' ? 'Tic-Tac-Toe' : 'Rock-Paper-Scissors') + ' · vs ' + nm(other) + ' · ' + st}));
+  if (g.type === 'ttt') {
+    const grid = h('div', {style:'display:grid;grid-template-columns:repeat(3,64px);gap:6px'});
+    [...g.board].forEach((c, i) => grid.append(h('button', {style:'height:64px;font-size:28px;padding:0', text:c === '.' ? '' : c, onclick:() => tttMove(d, g, i)})));
+    box.append(grid);
+  } else {
+    const mine = (g.picks || {})[me];
+    box.append(h('div', {class:'row'}, ...Object.entries(RPS).map(([k, l]) => h('button', {class:'opt' + (mine === k ? ' on' : ''), style:'width:auto;margin:0', text:l, onclick:() => rpsPick(d, g, k)}))));
+    if (g.status === 'done') box.append(h('p', {class:'hint', text:g.players.map(u => nm(u) + ': ' + RPS[g.picks[u]]).join('   ')}));
+    else if (mine) box.append(h('p', {class:'hint', text:'Waiting for ' + nm(other) + '…'}));
+  }
+  box.append(h('button', {class:'btn-clear', style:'margin-top:8px;padding:3px 10px;font-size:11px', text:'Delete game', onclick:() => deleteDoc(d.ref)}));
+  return box;
 }
 async function tttMove(d, g, i){
   if (g.status !== 'play' || g.turn !== me || g.board[i] !== '.') return;
@@ -2337,6 +2509,74 @@ async function rpsPick(d, g, k){
   if (o) { upd.status = 'done'; upd.winner = o === k ? 'draw' : ({r:'s', s:'p', p:'r'}[k] === o ? me : other); }
   try { await updateDoc(d.ref, upd); } catch (e) { toast('Pick failed: ' + e.code); }
 }
+function gameChanged(prev, next, first){
+  Object.entries(next).forEach(([id, d]) => { const g = d.data();
+    if (!prev[id] && !first && g.status === 'play' && g.turn !== me && Date.now() - g.at < 120000) { toast('🎮 ' + nm(g.players.find(u => u !== me)) + ' started ' + (g.type === 'ttt' ? 'Tic-Tac-Toe' : 'Rock-Paper-Scissors') + ' with you. Open 🎮 Games'); ding(true); } });
+  gmBadgeDraw(); if (modalKind === 'games') drawGames();
+}
+function gmBadgeDraw(){
+  const myTurn = Object.values(gameDocs).filter(d => { const g = d.data(); return g.status === 'play' && (g.type === 'ttt' ? g.turn === me : !(g.picks || {})[me]); }).length;
+  const n = incomingDuels().length + myTurn, b = $('gmBadge'); if (!b) return;
+  b.textContent = n; b.style.display = n ? 'flex' : 'none'; $('gmBtn').classList.toggle('alert', n > 0);
+}
+function startGameWatch(){
+  const seen = {a:false, b:false}; let gFirst = true;
+  const mk = which => s => { const prev = duelAll(), m = {}; s.docs.forEach(d => { m[d.id] = d.data(); });
+    if (which === 'a') duelA = m; else duelB = m; const wasReady = seen.a && seen.b; seen[which] = true; duelChanged(prev, duelAll(), !wasReady); };    // both lists' first answers = the initial load (no pop-up sounds)
+  const u1 = onSnapshot(query(collection(db,'duels'), where('a','==',me)), mk('a'), () => {});
+  const u2 = onSnapshot(query(collection(db,'duels'), where('b','==',me)), mk('b'), () => {});
+  const u3 = onSnapshot(query(collection(db,'games'), where('players','array-contains',me)), s => { const prev = gameDocs; gameDocs = {}; s.docs.forEach(d => { gameDocs[d.id] = d; }); gameChanged(prev, gameDocs, gFirst); gFirst = false; }, () => {});
+  return () => { u1(); u2(); u3(); };
+}
+function gameReset(){ duelA = {}; duelB = {}; gameDocs = {}; duelRan = new Set(); duelShown = new Set(); duelFin = new Set(); try { if (duelRun) { clearTimeout(duelRun.tm); duelRun.g.close(); } } catch {} duelRun = null; hideDuelAlert(); const r = document.getElementById('tyRes'); if (r) r.remove(); try { gmBadgeDraw(); } catch {} }
+
+/* ---- the Games window: Solo | 1v1 | Group ---- */
+const gcard = (icon, title, desc, hot, ...btns) => h('div', {class:'gcard' + (hot ? ' hot' : '')}, h('div', {class:'gi', text:icon}), h('div', {class:'gt'}, h('b', {text:title}), h('span', {text:desc})), ...btns);
+function openGames(tab){ gmTab = tab || gmTab || '1v1'; gmPick = null; gmQ = ''; openModal('🎮 Mini games', 'games'); drawGames(); }
+function drawGames(){
+  if (modalKind !== 'games') return;
+  const b = $('mBody'); b.innerHTML = '';
+  if (gmPick) return drawGamePicker(b);
+  const nIn = incomingDuels().length;
+  b.append(h('div', {class:'chips'}, ...[['solo', '☝ Solo'], ['1v1', '⚔ 1v1' + (nIn ? ' (' + nIn + ')' : '')], ['group', '👥 Group']].map(([k, l]) =>
+    h('button', {class:'chip' + (gmTab === k ? ' on' : '') + (k === '1v1' && nIn && gmTab !== '1v1' ? ' hot' : ''), text:l, onclick:() => { gmTab = k; drawGames(); }}))));
+  if (gmTab === 'solo') drawSolo(b); else if (gmTab === '1v1') draw1v1(b); else drawGroupTab(b);
+}
+function drawSolo(b){
+  b.append(gcard('⌨', 'Typing practice', '30 seconds of random words. Warm up before a duel. Pasting is blocked. Your best: ' + (tyBest() ? tyBest() + ' WPM' : 'not set yet'), false, fbt('▶ Start', () => { closeModal(); soloTyping(); })),
+    h('p', {class:'hint', text:'More solo games are coming.'}));
+}
+function drawGroupTab(b){ b.append(h('p', {class:'hint', style:'margin-top:14px', text:'👥 Group games are coming next.'})); }
+function draw1v1(b){
+  b.append(h('h4', {style:'margin:12px 0 0', text:'Challenge someone'}),
+    gcard('⌨', 'Typing Speed Duel', '30 seconds, the same random text for both. Most correct characters wins +' + DUEL_XP + ' XP. Pasting is blocked.', false, fbt('⚔ Challenge', () => { gmPick = 'typing'; gmQ = ''; drawGames(); })),
+    gcard('❌', 'Tic-Tac-Toe', 'Take turns. Three in a row wins.', false, fbt('⚔ Challenge', () => { gmPick = 'ttt'; gmQ = ''; drawGames(); })),
+    gcard('✊', 'Rock-Paper-Scissors', 'Both pick in secret. Rock beats scissors, scissors beat paper, paper beats rock.', false, fbt('⚔ Challenge', () => { gmPick = 'rps'; gmQ = ''; drawGames(); })));
+  const inc = incomingDuels();
+  if (inc.length) { b.append(h('h4', {style:'margin:14px 0 0', text:'📥 Challenges for you'}));
+    inc.forEach(x => b.append(gcard('⚔', nm(x.a) + ' challenges you', 'Typing Speed Duel · expires in ' + Math.max(1, Math.round((DUEL_EXPIRE - (Date.now() - tsMs(x.ts))) / 1000)) + ' s', true, fbt('✅ Accept', () => acceptDuel(x.id)), fbt('✖', () => declineDuel(x.id), 'btn-clear')))); }
+  const sent = Object.entries(duelAll()).filter(([, d]) => d.a === me && duelFresh(d));
+  if (sent.length) { b.append(h('h4', {style:'margin:14px 0 0', text:'⏳ Waiting for an answer'}));
+    sent.forEach(([id, d]) => b.append(gcard('⌨', 'Waiting for ' + nm(d.b), 'Typing Speed Duel · they get an alert and a notification', false, fbt('Cancel', () => cancelDuel(id), 'btn-clear')))); }
+  const done = Object.entries(duelAll()).filter(([, d]) => d.status === 'done' && d.result).sort((x, y) => tsMs(y[1].ts) - tsMs(x[1].ts)).slice(0, 4);
+  if (done.length) { b.append(h('h4', {style:'margin:14px 0 0', text:'🏁 Recent duels'}));
+    done.forEach(([, d]) => { const r = d.result, opp = d.a === me ? d.b : d.a, mine = d.a === me ? r.wpmA : r.wpmB, theirs = d.a === me ? r.wpmB : r.wpmA;
+      b.append(h('p', {class:'hint', text:(!r.winner ? '🤝 Draw with ' + nm(opp) : r.winner === me ? '🏆 You beat ' + nm(opp) : '😢 ' + nm(opp) + ' beat you') + ' · ' + mine + ' vs ' + theirs + ' WPM'})); }); }
+  const gl = Object.values(gameDocs).map(d => ({d, g:d.data()})).sort((x, y) => y.g.at - x.g.at).slice(0, 6);
+  if (gl.length) { b.append(h('h4', {style:'margin:14px 0 0', text:'🎮 Your games'})); gl.forEach(({d, g}) => b.append(gameCard(d, g))); }
+}
+function drawGamePicker(b){
+  const titles = {typing:'⌨ Typing Speed Duel', ttt:'❌ Tic-Tac-Toe', rps:'✊ Rock-Paper-Scissors'};
+  const inp = h('input', {placeholder:'Search a name or @username…', value:gmQ, autocomplete:'off'}), list = h('div');
+  b.append(h('div', {class:'row', style:'margin-bottom:8px'}, fbt('← Back', () => { gmPick = null; drawGames(); }), h('b', {style:'align-self:center', text:titles[gmPick]})), h('p', {class:'hint', text:'Choose who to challenge.'}), inp, list);
+  const fill = () => { list.innerHTML = '';
+    const q = gmQ.trim().toLowerCase().replace(/^@/, ''), us = allUsers().filter(u => !q || u.includes(q) || nm(u).toLowerCase().includes(q)).sort((x, y) => (isOnline(y) - isOnline(x)) || nm(x).localeCompare(nm(y)));
+    if (!us.length) list.append(h('p', {class:'hint', text:'Nobody found.'}));
+    us.forEach(u => list.append(frRow(u, false, [fbt('⚔ Challenge', () => { if (gmPick === 'typing') challengeTyping(u); else newGame(gmPick, u); })]))); };
+  inp.oninput = () => { gmQ = inp.value; fill(); }; fill();
+}
+$('gmBtn').onclick = () => openGames();
+$('gameBtn').onclick = () => { if (chat.kind === 'dm' && chat.id.split('__').includes(me)) openGames('1v1'); };
 
 /* ---------- bans dashboard ---------- */
 $('bansBtn').onclick = async () => {
